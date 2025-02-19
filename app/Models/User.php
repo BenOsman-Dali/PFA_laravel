@@ -9,7 +9,7 @@ class User extends Authenticatable
 {
     use HasApiTokens;
 
-    protected $table = 'C##username.USERS';
+    protected $table = 'USERS';
     protected $primaryKey = 'ID';
     public $incrementing = true;
     public $timestamps = false;
