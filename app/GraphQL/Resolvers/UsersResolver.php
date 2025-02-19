@@ -13,17 +13,15 @@ class UsersResolver
      */
     public function resolveUsers($root, array $args)
     {
-        // Fetch all users using the UserOracle model
-        $users = UserOracle::all(); // Retrieve all users
-        dd($users); // Debug the data returned from the database
+        // Fetch users using the correct column names
+        $users = UserOracle::select('util', 'cod_cent')->get();
 
-        // Map and format the users data
+        // Ensure correct field names for GraphQL schema
         return $users->map(function ($user) {
             return [
-                'UTIL' => $user->UTIL,     // Access properties using Eloquent
-                'COD_CENT' => $user->COD_CENT,
+                'util' => $user->util,     // Use lowercase, matching database results
+                'codCent' => $user->cod_cent,
             ];
         })->toArray(); // Convert to array for GraphQL response
-
     }
 }

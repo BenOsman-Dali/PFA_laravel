@@ -21,8 +21,8 @@ type User {
   email: String!
 }
 type OracleUser {
-    UTIL: String
-    COD_CENT: String
+    util: String
+    codCent: String
 }
 type TestTable {
   id: Int  
