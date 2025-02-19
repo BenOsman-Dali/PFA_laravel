@@ -19,6 +19,9 @@ type Query {
     ): [User!]! @paginate(defaultCount: 10) @auth
         "Fetch all records from TEST_TABLE."
     testTable: [TestTable!]! @all
+
+      
+  users: [User!]! @all
 }
 
 "Account of a person who utilizes this application."
