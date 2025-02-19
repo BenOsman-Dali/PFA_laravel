@@ -19,6 +19,8 @@ type User {
   id: Int!
   name: String!
   email: String!
+  UTIL: String!
+  COD_CENT: String!
 }
 type TestTable {
   id: Int  

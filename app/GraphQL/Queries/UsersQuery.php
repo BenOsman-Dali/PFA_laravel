@@ -14,7 +14,7 @@ class UsersQuery
     public function __invoke()
     {
         // Fetch specific fields from the users table in the Oracle database
-        $users = DB::connection('oracle')->table('users')
+        $users = DB::connection('oracle')->table('USERS')
             ->select('UTIL', 'COD_CENT') // specify the fields you want
             ->get();
         
