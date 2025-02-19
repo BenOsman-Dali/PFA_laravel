@@ -12,20 +12,8 @@ type Query {
       email: String @eq @rules(apply: ["prohibits:id", "required_without:id", "email"])
     ): User @find
 
-    "List multiple users."
-    users(
-      "Filters by name. Accepts SQL LIKE wildcards `%` and `_`."
-      name: String @where(operator: "like")
-    ): [User!]! @paginate(defaultCount: 10) @auth
-        "Fetch all records from TEST_TABLE."
-    testTable: [TestTable!]! @all
-
-      
-  users(
-    name: String @where(operator: "like")
-    page: Int = 1
-    perPage: Int = 10
-  ): [User!]! @auth @resolve(using: "App\\GraphQL\\Resolvers\\UserResolver@paginateUsers")
+    "Retrieve all users."
+    users: [User] @all
 }
 
 "Account of a person who utilizes this application."
