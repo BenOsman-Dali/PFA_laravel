@@ -3,7 +3,7 @@
 namespace App\GraphQL\Queries;
 
 use App\Models\User;
-
+use DB;
 class UsersQuery
 {
     /**
@@ -13,6 +13,7 @@ class UsersQuery
      */
     public function __invoke()
     {
-        return User::all();
+        $param =  DB::connection('oracle')->table('users')->get();   
+        
     }
 }
