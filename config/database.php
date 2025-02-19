@@ -16,7 +16,7 @@ return [
     |
     */
 
-    'default' => env('DB_CONNECTION', 'sqlite'),
+    'default' => env('DB_CONNECTION', 'mysql'),
 
     /*
     |--------------------------------------------------------------------------
@@ -31,24 +31,17 @@ return [
 
 'connections' => [
     'oracle' => [
-        'driver'         => 'oracle',
-        'tns'            => env('DB_TNS', '//localhost:1521/xe'),
-        'host'           => env('DB_HOST', ''),
-        'port'           => env('DB_PORT', '1521'),
-        'database'       => env('DB_DATABASE', ''),
-        'username'       => 'C##USERNAME',  // Hardcoded username
-        'password'       => 'password',    // Hardcoded password
-        'charset'        => env('DB_CHARSET', 'AL32UTF8'),
-        'prefix'         => '',
-        'options'        => [
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => true,
-        ],
+			'driver'        => 'oracle',
+			'tns'           => env('DB_TNS', 'oci:dbname=(DESCRIPTION=(LOAD_BALANCE=no)(ADDRESS=(PROTOCOL=TCP)(HOST=172.20.53.10)(PORT=1521))(CONNECT_DATA=(SERVER=dedicated)(SERVICE_NAME=DBOCT)))'),
+			'host'          => '172.20.53.10',   
+			'port'          => '1521',
+			'database'      => 'OCT',
+			'username'      => 'GSTK',
+			'password'      => 'oct',
+			'charset'       => 'utf8',
+			'prefix'        => env('DB_PREFIX', ''),
+			'prefix_schema' => env('DB_SCHEMA_PREFIX', ''),
     ],
-
-
-
-
 
         'sqlite' => [
             'driver' => 'sqlite',
@@ -66,9 +59,9 @@ return [
             'url' => env('DB_URL'),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '3306'),
-            'database' => env('DB_DATABASE', 'laravel'),
-            'username' => env('DB_USERNAME', 'root'),
-            'password' => env('DB_PASSWORD', ''),
+            'database' => 'grh',
+            'username' => 'root',
+            'password' => 'Aze@1234',
             'unix_socket' => env('DB_SOCKET', ''),
             'charset' => env('DB_CHARSET', 'utf8mb4'),
             'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
