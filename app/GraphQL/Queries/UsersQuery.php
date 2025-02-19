@@ -2,6 +2,7 @@
 
 namespace App\GraphQL\Queries;
 
+
 use Illuminate\Support\Facades\DB;
 
 class UsersQuery
@@ -24,8 +25,8 @@ class UsersQuery
         // Loop through each user and format the data
         foreach ($users as $user) {
             $formattedUsers[] = [
-                'UTIL' => $user['UTIL'],
-                'COD_CENT' => $user['COD_CENT'],
+                'UTIL' => $user->UTIL,   // Access properties using -> instead of []
+                'COD_CENT' => $user->COD_CENT,
             ];
         }
         
