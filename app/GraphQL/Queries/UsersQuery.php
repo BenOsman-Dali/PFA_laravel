@@ -2,18 +2,23 @@
 
 namespace App\GraphQL\Queries;
 
-use App\Models\User;
-use DB;
+use Illuminate\Support\Facades\DB;
+
 class UsersQuery
 {
     /**
-     * Retrieve all users.
+     * Retrieve all users from the Oracle database.
      *
-     * @return \Illuminate\Database\Eloquent\Collection
+     * @return array
      */
     public function __invoke()
     {
-        $param =  DB::connection('oracle')->table('users')->get();   
+        // Fetch specific fields from the users table in the Oracle database
+        $users = DB::connection('oracle')->table('users')
+            ->select('id', 'name', 'email') // specify the fields you want
+            ->get();
         
+        // Return the results as an array
+        return $users;
     }
 }
