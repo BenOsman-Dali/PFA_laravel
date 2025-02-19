@@ -11,7 +11,7 @@ type Query {
     ): User @find
 
     "Retrieve all users."
-    users: [User] @field(resolver: "App\\GraphQL\\Queries\\UsersQuery")
+    users: [OracleUser] @field(resolver: "App\\GraphQL\\Queries\\UsersQuery")
 }
 
 "Account of a person who utilizes this application."
@@ -19,8 +19,10 @@ type User {
   id: Int!
   name: String!
   email: String!
-  UTIL: String!
-  COD_CENT: String!
+}
+type OracleUser {
+    UTIL: String!
+    COD_CENT: String!
 }
 type TestTable {
   id: Int  

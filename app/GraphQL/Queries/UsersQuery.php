@@ -18,7 +18,18 @@ class UsersQuery
             ->select('UTIL', 'COD_CENT') // specify the fields you want
             ->get();
         
-        // Return the results as an array
-        return $users;
+        // Prepare an array to hold formatted users
+        $formattedUsers = [];
+
+        // Loop through each user and format the data
+        foreach ($users as $user) {
+            $formattedUsers[] = [
+                'util' => $user->UTIL,
+                'codCent' => $user->COD_CENT,
+            ];
+        }
+        
+        // Return the formatted results as an array
+        return $formattedUsers;
     }
 }
