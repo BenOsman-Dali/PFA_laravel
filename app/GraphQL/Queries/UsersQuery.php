@@ -24,8 +24,8 @@ class UsersQuery
         // Loop through each user and format the data
         foreach ($users as $user) {
             $formattedUsers[] = [
-                'UTIL' => $user->UTIL,
-                'COD_CENT' => $user->COD_CENT,
+                'UTIL' => $user['UTIL'],
+                'COD_CENT' => $user['COD_CENT'],
             ];
         }
         
