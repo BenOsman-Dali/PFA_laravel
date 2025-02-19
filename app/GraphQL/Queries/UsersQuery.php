@@ -15,7 +15,7 @@ class UsersQuery
     {
         // Fetch specific fields from the users table in the Oracle database
         $users = DB::connection('oracle')->table('users')
-            ->select('id', 'name') // specify the fields you want
+            ->select('UTIL', 'COD_CENT') // specify the fields you want
             ->get();
         
         // Return the results as an array
