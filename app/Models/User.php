@@ -9,7 +9,7 @@ class User extends Authenticatable
 {
     use HasApiTokens;
 
-    protected $table = 'USERS';
+    protected $table = 'users';
     protected $primaryKey = 'ID';
     public $incrementing = true;
     public $timestamps = false;
