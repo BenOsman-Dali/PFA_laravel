@@ -10,19 +10,19 @@ class User extends Authenticatable
     use HasApiTokens;
 
     protected $table = 'users';
-    protected $primaryKey = 'ID';
+    protected $primaryKey = 'id';
     public $incrementing = true;
     public $timestamps = false;
 
     protected $fillable = [
         'ID',
-        'NAME',
-        'EMAIL',
-        'PASSWORD', // Ensure this matches the database column name
+        'name',
+        'email',
+        'password', // Ensure this matches the database column name
     ];
 
     protected $hidden = [
-        'PASSWORD', // Hide password for security
+        'password', // Hide password for security
     ];
 
     // Manually map the PASSWORD field
