@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class TestTable extends Model
 {
     // test cron 1
+    //test cron 2 
     protected $table = 'C##username.TEST_TABLE'; // Fully qualified table name
     protected $primaryKey = 'ID'; // Explicitly set primary key
     public $incrementing = false; // If ID is not auto-incremented
