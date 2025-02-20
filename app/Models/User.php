@@ -19,6 +19,8 @@ class User extends Authenticatable
         'name',
         'email',
         'password', // Ensure this matches the database column name
+        'matricule', // Add matricule field
+
     ];
 
     protected $hidden = [

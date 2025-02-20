@@ -1,0 +1,39 @@
+<?php 
+
+namespace App\GraphQL\Mutations;
+
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
+
+class SignupMutation
+{
+    public function __invoke($root, array $args)
+    {
+        // Validate email uniqueness
+        if (User::where('email', $args['email'])->exists()) {
+            throw new \Exception('Email already exists.');
+        }
+
+        // Create the user
+        $user = User::create([
+            'name' => $args['name'],
+            'email' => $args['email'],
+            'password' => Hash::make($args['password']),
+            'matricule' => $args['matricule'], // Save matricule
+        ]);
+
+        // Generate an access token
+        $tokenResult = $user->createToken('Personal Access Token');
+        $token = $tokenResult->accessToken;
+        $expiresIn = $tokenResult->token->expires_at->getTimestamp();
+
+        return [
+            'access_token' => $token,
+            'token_type' => 'Bearer',
+            'expires_in' => $expiresIn,
+            'user' => $user,
+        ];
+    }
+}
