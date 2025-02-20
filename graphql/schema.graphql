@@ -19,6 +19,7 @@ type User {
   id: Int!
   name: String!
   email: String!
+  matricule: String! 
 }
 type OracleUser {
     util: String
