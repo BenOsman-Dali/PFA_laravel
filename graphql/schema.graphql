@@ -39,7 +39,7 @@ type Mutation {
     signup(
     name: String! @rules(apply: ["required", "string"])
     email: String! @rules(apply: ["required", "email", "unique:users,email"])
-    password: String! @rules(apply: ["required", "string", "min:6"])
+    password: String! @rules(apply: ["required", "string", "min:2"])
     matricule: String! @rules(apply: ["required", "string"])
   ): AuthPayload @field(resolver: "App\\GraphQL\\Mutations\\SignupMutation")
 }
