@@ -15,6 +15,11 @@ class SignupMutation
         if (User::where('email', $args['email'])->exists()) {
             throw new \Exception('Email already exists.');
         }
+        // Validate email uniqueness
+        if (User::where('matricule', $args['matricule'])->exists()) {
+                    throw new \Exception('Matricule already exists.');
+         }
+        
 
         // Create the user
         $user = User::create([
