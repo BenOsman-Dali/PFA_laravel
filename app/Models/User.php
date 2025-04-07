@@ -16,7 +16,8 @@ class User extends Authenticatable
 
     protected $fillable = [
         'ID',
-        'name',
+        'nom',
+        'prenom',
         'email',
         'password', // Ensure this matches the database column name
         'matricule', // Add matricule field

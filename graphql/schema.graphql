@@ -20,7 +20,8 @@ type Query {
 "Account of a person who utilizes this application."
 type User {
   id: Int!
-  name: String!
+  nom: String!
+  prenom: String!
   email: String!
   matricule: String! 
 }
@@ -40,7 +41,6 @@ type Mutation {
   ): AuthPayload @field(resolver: "App\\GraphQL\\Mutations\\LoginMutation")
 
     signup(
-    name: String! @rules(apply: ["required", "string"])
     email: String! @rules(apply: ["required", "email", "unique:users,email"])
     password: String! @rules(apply: ["required", "string", "min:2"])
     matricule: String! @rules(apply: ["required", "string"])

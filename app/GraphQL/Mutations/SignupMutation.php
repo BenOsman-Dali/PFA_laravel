@@ -3,6 +3,7 @@
 namespace App\GraphQL\Mutations;
 
 use App\Models\User;
+use App\Models\IdTagent; // Import the IdTagent model
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
@@ -15,15 +16,22 @@ class SignupMutation
         if (User::where('email', $args['email'])->exists()) {
             throw new \Exception('Email already exists.');
         }
-        // Validate email uniqueness
-        if (User::where('matricule', $args['matricule'])->exists()) {
-                    throw new \Exception('Matricule already exists.');
-         }
-        
 
-        // Create the user
+        // Validate matricule uniqueness
+        if (User::where('matricule', $args['matricule'])->exists()) {
+            throw new \Exception('Matricule already exists.');
+        }
+
+        // Check if the matricule exists in the Oracle table
+        $agent = IdTagent::where('IDT_MATAG', $args['matricule'])->first();
+        if (!$agent) {
+            throw new \Exception('Matricule does not exist in the agent records.');
+        }
+
+        // Create the user with data from the agent record
         $user = User::create([
-            'name' => $args['name'],
+            'nom' => $agent->IDT_NOMAG,       // Use the name from IDTAGENT
+            'prenom' => $agent->IDT_PRNAG,     // Use the surname from IDTAGENT
             'email' => $args['email'],
             'password' => Hash::make($args['password']),
             'matricule' => $args['matricule'], // Save matricule
