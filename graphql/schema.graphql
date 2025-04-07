@@ -12,6 +12,9 @@ type Query {
 
     "Retrieve all users."
     users: [OracleUser] @field(resolver: "App\\GraphQL\\Resolvers\\UsersResolver@resolveUsers")
+
+    conges: [Conge] @field(resolver: "App\\GraphQL\\Resolvers\\CongeResolver@resolveConges")
+
 }
 
 "Account of a person who utilizes this application."
@@ -42,6 +45,16 @@ type Mutation {
     password: String! @rules(apply: ["required", "string", "min:2"])
     matricule: String! @rules(apply: ["required", "string"])
   ): AuthPayload @field(resolver: "App\\GraphQL\\Mutations\\SignupMutation")
+
+    createConge(
+        nom: String! @rules(apply: ["required", "string"]),
+        prenom: String! @rules(apply: ["required", "string"]),
+        datedebut: DateTime! @rules(apply: ["required"]),
+        datefin: DateTime! @rules(apply: ["required"]),
+        duree: Int! @rules(apply: ["required"]),
+        etatchef: String! @rules(apply: ["required"]),
+        etatrh: String! @rules(apply: ["required"])
+    ): Conge @field(resolver: "App\\GraphQL\\Mutations\\CongeMutation@create")
 }
 
 type AuthPayload {
@@ -49,4 +62,15 @@ type AuthPayload {
   token_type: String!
   expires_in: Int!
   user: User
+}
+
+type Conge {
+    id: Int!
+    nom: String!
+    prenom: String!
+    datedebut: DateTime!
+    datefin: DateTime!
+    duree: Int!
+    etatchef: String!
+    etatrh: String!
 }
