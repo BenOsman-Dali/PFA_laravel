@@ -26,8 +26,7 @@ type User {
   matricule: String! 
 }
 type OracleUser {
-    util: String
-    codCent: String
+    IDT_MATAG: String
 }
 type TestTable {
   id: Int  

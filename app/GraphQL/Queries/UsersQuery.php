@@ -15,8 +15,8 @@ class UsersQuery
     public function __invoke()
     {
         // Fetch specific fields from the users table in the Oracle database
-        $users = DB::connection('oracle')->table('USERS')
-            ->select('UTIL', 'COD_CENT') // specify the fields you want
+        $users = DB::connection('oracle')->table('GRH_OCT.IDTAGENT')
+            ->select('IDT_MATAG') // specify the fields you want
             ->get();
         
         // Prepare an array to hold formatted users
@@ -25,8 +25,7 @@ class UsersQuery
         // Loop through each user and format the data
         foreach ($users as $user) {
             $formattedUsers[] = [
-                'UTIL' => $user->UTIL,   // Access properties using -> instead of []
-                'COD_CENT' => $user->COD_CENT,
+                'IDT_MATAG' => $user->IDT_MATAG,   // Access properties using -> instead of []
             ];
         }
         

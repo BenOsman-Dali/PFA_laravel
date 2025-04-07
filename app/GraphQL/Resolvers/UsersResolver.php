@@ -14,13 +14,12 @@ class UsersResolver
     public function resolveUsers($root, array $args)
     {
         // Fetch users using the correct column names
-        $users = UserOracle::select('util', 'cod_cent')->get();
+        $users = UserOracle::select('IDT_MATAG')->get();
 
         // Ensure correct field names for GraphQL schema
         return $users->map(function ($user) {
             return [
-                'util' => $user->util,     // Use lowercase, matching database results
-                'codCent' => $user->cod_cent,
+                'IDT_MATAG' => $user->IDT_MATAG,     // Use lowercase, matching database results
             ];
         })->toArray(); // Convert to array for GraphQL response
     }
