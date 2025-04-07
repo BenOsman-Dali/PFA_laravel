@@ -55,6 +55,19 @@ type Mutation {
         etatchef: String! @rules(apply: ["required"]),
         etatrh: String! @rules(apply: ["required"])
     ): Conge @field(resolver: "App\\GraphQL\\Mutations\\CongeMutation@create")
+
+    updateConge(
+        id: Int! @rules(apply: ["required", "exists:conges,id"]), # Ensure that the ID exists
+        nom: String @rules(apply: ["string"]),
+        prenom: String @rules(apply: ["string"]),
+        datedebut: DateTime @rules(apply: ["date_format:Y-m-d H:i:s"]),
+        datefin: DateTime @rules(apply: ["date_format:Y-m-d H:i:s"]),
+        duree: Int @rules(apply: ["integer"]),
+        etatchef: String @rules(apply: ["string"]),
+        etatrh: String @rules(apply: ["string"])
+    ): Conge @field(resolver: "App\\GraphQL\\Mutations\\CongeMutation@update")
+
+    
 }
 
 type AuthPayload {
