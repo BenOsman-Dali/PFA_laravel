@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class DroitConge extends Model
+class SoldeConge extends Model
 {
     protected $connection = 'oracle'; // Specify the connection to Oracle
     protected $table = 'GRH_OCT.DROIT_CONGE'; // Table name in Oracle

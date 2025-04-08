@@ -16,7 +16,7 @@ type Query {
     conges: [Conge] @field(resolver: "App\\GraphQL\\Resolvers\\CongeResolver@resolveConges")
 
     "Retrieve solde by IDT_MATAG."
-  droitConge(idt_matag: String!): DroitCongeSolde @field(resolver: "App\\GraphQL\\Queries\\DroitCongeQuery@resolve")
+  SoldeConge(idt_matag: String!): SoldeCongeSolde @field(resolver: "App\\GraphQL\\Queries\\SoldeCongeQuery@resolve")
 
 }
 
@@ -28,7 +28,7 @@ type User {
   email: String!
   matricule: String! 
 }
-type DroitCongeSolde {
+type SoldeCongeSolde {
   solde: Float
 }
 
@@ -40,7 +40,7 @@ type TestTable {
   name: String  
   created_at: DateTime  
 }
-type DroitConge {
+type SoldeConge {
     ann_an: String
     idt_matag: String
     dcg_mois: Int
