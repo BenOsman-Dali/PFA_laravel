@@ -14,6 +14,9 @@ type Query {
     users: [OracleUser] @field(resolver: "App\\GraphQL\\Resolvers\\UsersResolver@resolveUsers")
 
     conges: [Conge] @field(resolver: "App\\GraphQL\\Resolvers\\CongeResolver@resolveConges")
+    
+    "Retrieve all DroitConge records by IDT_MATAG."
+    droitConge(idt_matag: String!): [DroitConge] @field(resolver: "App\\GraphQL\\Queries\\DroitCongeQuery@resolve")
 
 }
 
@@ -32,6 +35,21 @@ type TestTable {
   id: Int  
   name: String  
   created_at: DateTime  
+}
+type DroitConge {
+    ann_an: String
+    idt_matag: String
+    dcg_mois: Int
+    dcg_droit: Float
+    dcg_pris: Float
+    dcg_valide: Boolean
+    util: String
+    op: String
+    datop: DateTime
+    rest_div: Float
+    cum_abs: Float
+    tp: String
+    dt_fin: DateTime
 }
 type Mutation {
   login(
