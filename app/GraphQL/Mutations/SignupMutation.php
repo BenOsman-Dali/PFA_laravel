@@ -29,14 +29,14 @@ class SignupMutation
             throw new \Exception('Matricule does not exist in the agent records.');
             
         }
-        throw new \Exception(
+        /*throw new \Exception(
             json_encode($agent)
-         );
+         );*/
 
         // Create the user with data from the agent record
         $user = User::create([
-            'nom' => $agent->IDT_NOMAG,       // Use the name from IDTAGENT
-            'prenom' => $agent->IDT_PRNAG,     // Use the surname from IDTAGENT
+            'nom' => $agent->idt_nomag,       // Use the name from IDTAGENT
+            'prenom' => $agent->idt_prnag,     // Use the surname from IDTAGENT
             'email' => $args['email'],
             'password' => Hash::make($args['password']),
             'matricule' => $args['matricule'], // Save matricule
