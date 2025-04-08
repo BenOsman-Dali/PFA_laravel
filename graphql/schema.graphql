@@ -14,9 +14,9 @@ type Query {
     users: [OracleUser] @field(resolver: "App\\GraphQL\\Resolvers\\UsersResolver@resolveUsers")
 
     conges: [Conge] @field(resolver: "App\\GraphQL\\Resolvers\\CongeResolver@resolveConges")
-    
-    "Retrieve all DroitConge records by IDT_MATAG."
-    droitConge(idt_matag: String!): [DroitConge] @field(resolver: "App\\GraphQL\\Queries\\DroitCongeQuery@resolve")
+
+    "Retrieve solde by IDT_MATAG."
+  droitConge(idt_matag: String!): DroitCongeSolde @field(resolver: "App\\GraphQL\\Queries\\DroitCongeQuery@resolve")
 
 }
 
@@ -28,6 +28,10 @@ type User {
   email: String!
   matricule: String! 
 }
+type DroitCongeSolde {
+  solde: Float
+}
+
 type OracleUser {
     IDT_MATAG: String
 }
