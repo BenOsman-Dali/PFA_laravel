@@ -9,10 +9,11 @@ class DroitCongeQuery
     /**
      * Retrieve DroitConge records from the Oracle database by IDT_MATAG.
      *
+     * @param mixed $root
      * @param array $args
      * @return array
      */
-    public function __invoke($root, array $args)
+    public function resolve($root, array $args)
     {
         // Ensure the args contain the necessary parameters
         if (!isset($args['idt_matag'])) {
