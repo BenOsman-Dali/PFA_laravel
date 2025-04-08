@@ -8,11 +8,14 @@ Route::get('/', function () {
 });
 
 Route::get('/test-nvtcong', function () {
-    $record = NvtCong::where('IDT_MATAG', '38370')->first();
+    $record = NvtCong::where('IDT_MATAG', '38370')
+        ->whereBetween('mvc_datesai', ['2023-01-01', '2025-12-31']) // 👈 Check if date is between 2023 and 2025
+        ->get(); // 👈 use get() because maybe multiple results
 
-    if ($record) {
-        return response()->json($record); // 👈 Show nicely in JSON instead of dd()
+    if ($record->isNotEmpty()) {
+        return response()->json($record); // 👈 Return clean JSON
     } else {
-        return response()->json(['message' => 'No record found for IDT_MATAG 38370'], 404);
+        return response()->json(['message' => 'No records found for IDT_MATAG 38370 between 2023 and 2025'], 404);
     }
 });
+
