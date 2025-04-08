@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 class DroitCongeQuery
 {
     /**
-     * Retrieve DroitConge records from the Oracle database by IDT_MATAG.
+     * Retrieve the solde from the Oracle database by IDT_MATAG.
      *
      * @param mixed $root
      * @param array $args
@@ -20,33 +20,27 @@ class DroitCongeQuery
             throw new \Exception('Missing required parameter: idt_matag');
         }
 
+        // Fetch records ordered by year descending
         $droitCongeRecords = DB::connection('oracle')->table('GRH_OCT.DROIT_CONGE')
-        ->where('IDT_MATAG', $args['idt_matag'])
-        ->orderBy('ANN_AN', 'desc') // <-- Add this line
-        ->get();
-    
-        // Prepare an array to hold formatted DroitConge records
-        $formattedDroitConge = [];
+            ->where('IDT_MATAG', $args['idt_matag'])
+            ->orderBy('ANN_AN', 'desc')
+            ->get();
 
-        // Loop through each record and format the data to match your schema
-        foreach ($droitCongeRecords as $record) {
-            $formattedDroitConge[] = [
-                'ann_an' => $record->ann_an,
-                'idt_matag' => $record->idt_matag,
-                'dcg_mois' => $record->dcg_mois,
-                'dcg_droit' => $record->dcg_droit,
-                'dcg_pris' => $record->dcg_pris,
-                'dcg_valide' => $record->dcg_valide,
-                'util' => $record->util,
-                'op' => $record->op,
-                'datop' => $record->datop,
-                'rest_div' => $record->rest_div,
-                'cum_abs' => $record->cum_abs,
-                'tp' => $record->tp,
-                'dt_fin' => $record->dt_fin,
-            ];
+        // Keep only the last 3 records (latest 3 years)
+        $recentYears = array_slice($droitCongeRecords->toArray(), 0, 3);
+
+        // Calculate solde: sum of (dcg_droit - dcg_pris), treating NULL as 0
+        $solde = 0;
+
+        foreach ($recentYears as $record) {
+            $droit = $record->dcg_droit ?? 0;
+            $pris = $record->dcg_pris ?? 0;
+            $solde += ($droit - $pris);
         }
-        
-        return $formattedDroitConge; // Return the formatted records
+
+        // Return the solde
+        return [
+            'solde' => $solde
+        ];
     }
 }
