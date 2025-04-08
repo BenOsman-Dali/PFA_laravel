@@ -7,6 +7,7 @@ use App\Models\IdTagent; // Import the IdTagent model
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
+use App\Exceptions\CustomException;
 
 class SignupMutation
 {
