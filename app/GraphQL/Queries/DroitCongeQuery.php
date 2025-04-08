@@ -20,11 +20,11 @@ class DroitCongeQuery
             throw new \Exception('Missing required parameter: idt_matag');
         }
 
-        // Fetch specific fields from the DroitConge table in the Oracle database
-        $droitCongeRecords = DB::connection('oracle')->table('GRH_OCT.DROIT_CONGE') // Adjust table name as necessary
-            ->where('IDT_MATAG', $args['idt_matag'])
-            ->get();
-        
+        $droitCongeRecords = DB::connection('oracle')->table('GRH_OCT.DROIT_CONGE')
+        ->where('IDT_MATAG', $args['idt_matag'])
+        ->orderBy('ANN_AN', 'desc') // <-- Add this line
+        ->get();
+    
         // Prepare an array to hold formatted DroitConge records
         $formattedDroitConge = [];
 
