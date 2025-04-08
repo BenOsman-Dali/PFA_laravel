@@ -4,7 +4,7 @@ namespace App\GraphQL\Queries;
 
 use Illuminate\Support\Facades\DB;
 
-class DroitCongeQuery
+class SoldeCongeQuery
 {
     /**
      * Retrieve the solde from the Oracle database by IDT_MATAG.
