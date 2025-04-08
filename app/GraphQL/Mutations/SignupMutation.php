@@ -29,9 +29,8 @@ class SignupMutation
             throw new \Exception('Matricule does not exist in the agent records.');
             
         }
-        throw new CustomException(
-            json_encode($agent),
-            'Agent'
+        throw new Exception(
+            json_encode($agent)
          );
 
         // Create the user with data from the agent record
