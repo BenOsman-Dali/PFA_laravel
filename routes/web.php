@@ -8,6 +8,11 @@ Route::get('/', function () {
 });
 
 Route::get('/test-nvtcong', function () {
-    $record = NvtCong::first();
-    dd($record); // Dump and Die: shows you all columns inside the Oracle table
+    $record = NvtCong::where('IDT_MATAG', '38370')->first();
+
+    if ($record) {
+        return response()->json($record); // 👈 Show nicely in JSON instead of dd()
+    } else {
+        return response()->json(['message' => 'No record found for IDT_MATAG 38370'], 404);
+    }
 });
