@@ -29,7 +29,7 @@ class SignupMutation
             throw new \Exception('Matricule does not exist in the agent records.');
             
         }
-        throw new Exception(
+        throw new \Exception(
             json_encode($agent)
          );
 
