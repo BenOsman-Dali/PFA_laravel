@@ -21,6 +21,9 @@ type Query {
     congesByMatricule(matricule: String!): [Conge] 
     @field(resolver: "App\\GraphQL\\Resolvers\\CongeResolver@resolveCongesByMatricule")
 
+      mvtconByMatricule(matricule: String!): [MvtCong]
+    @field(resolver: "App\\GraphQL\\Queries\\MvtCongQuery@resolve")
+
 }
 
 "Account of a person who utilizes this application."
@@ -33,6 +36,12 @@ type User {
 }
 type SoldeCongeSolde {
   solde: Float
+}
+
+type MvtCong {
+  idt_matag: String
+  mvc_datdeb: DateTime
+  mvc_datfin: DateTime
 }
 
 type OracleUser {
