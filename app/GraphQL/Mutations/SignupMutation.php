@@ -26,7 +26,12 @@ class SignupMutation
         $agent = IdTagent::where('IDT_MATAG', $args['matricule'])->first();
         if (!$agent) {
             throw new \Exception('Matricule does not exist in the agent records.');
+            
         }
+        throw new CustomException(
+            json_encode($agent),
+            'Agent'
+         );
 
         // Create the user with data from the agent record
         $user = User::create([
