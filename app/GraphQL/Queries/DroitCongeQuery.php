@@ -21,7 +21,7 @@ class DroitCongeQuery
         }
 
         // Fetch specific fields from the DroitConge table in the Oracle database
-        $droitCongeRecords = DB::connection('oracle')->table('DroitConge') // Adjust table name as necessary
+        $droitCongeRecords = DB::connection('oracle')->table('GRH_OCT.DROIT_CONGE') // Adjust table name as necessary
             ->where('IDT_MATAG', $args['idt_matag'])
             ->get();
         
