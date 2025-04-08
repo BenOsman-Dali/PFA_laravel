@@ -8,6 +8,7 @@ class CongeMutation {
         return Conge::create([
             'nom' => $args['nom'],
             'prenom' => $args['prenom'],
+            'matricule' => $args['matricule'],
             'datedebut' => $args['datedebut'],
             'datefin' => $args['datefin'],
             'duree' => $args['duree'],

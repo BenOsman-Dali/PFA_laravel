@@ -13,6 +13,7 @@ class Conge extends Model
     protected $fillable = [
         'nom',
         'prenom',
+        'matricule',
         'datedebut',
         'datefin',
         'duree',

@@ -18,6 +18,9 @@ type Query {
     "Retrieve solde by IDT_MATAG."
   SoldeConge(idt_matag: String!): SoldeCongeSolde @field(resolver: "App\\GraphQL\\Queries\\SoldeCongeQuery@resolve")
 
+    congesByMatricule(matricule: String!): [Conge] 
+    @field(resolver: "App\\GraphQL\\Resolvers\\CongeResolver@resolveCongesByMatricule")
+
 }
 
 "Account of a person who utilizes this application."
@@ -70,6 +73,7 @@ type Mutation {
     createConge(
         nom: String! @rules(apply: ["required", "string"]),
         prenom: String! @rules(apply: ["required", "string"]),
+        matricule: String!,
         datedebut: DateTime! @rules(apply: ["required"]),
         datefin: DateTime! @rules(apply: ["required"]),
         duree: Int! @rules(apply: ["required"]),
