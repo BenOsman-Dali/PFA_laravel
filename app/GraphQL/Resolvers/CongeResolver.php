@@ -17,12 +17,16 @@ class CongeResolver {
         // Find all users in the same department
         $usersInDepartment = User::where('department', $args['department'])->pluck('matricule');
 
-        // Return conges of these users
-        return Conge::whereIn('matricule', $usersInDepartment)->get();
+        // Return only conges where etatchef is 'en attente'
+        return Conge::whereIn('matricule', $usersInDepartment)
+                    ->where('etatchef', 'en attente')
+                    ->get();
     }
 
+    // Query for RH
     public function resolveAllConges()
     {
-        return Conge::all();
+        // Return all conges where etatrh is 'en attente'
+        return Conge::where('etatrh', 'en attente')->get();
     }
 }
