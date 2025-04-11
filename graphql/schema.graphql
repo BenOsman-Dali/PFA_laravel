@@ -30,6 +30,9 @@ type Query {
   allConges: [Conge]
     @field(resolver: "App\\GraphQL\\Resolvers\\CongeResolver@resolveAllConges")
 
+      ficheDePaie(idt_matag: String!, mois: Int!, annee: Int!): [FichePaieItem]
+    @field(resolver: "App\\GraphQL\\Queries\\FichePaieQuery@resolve")
+
 }
 
 "Account of a person who utilizes this application."
@@ -76,6 +79,15 @@ type SoldeConge {
     tp: String
     dt_fin: DateTime
 }
+
+type FichePaieItem {
+  ind_code: Int
+  ind_dsg: String
+  mvp_mnt: Float
+  sens: Int
+  tp_paie: Int
+}
+
 type Mutation {
   login(
     email: String! @rules(apply: ["required", "email"])
