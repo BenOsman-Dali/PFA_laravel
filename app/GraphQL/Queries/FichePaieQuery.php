@@ -18,13 +18,13 @@ class FichePaieQuery
                 'mvt.SENS as sens',
                 'mvt.TP_PAIE as tp_paie'
             )
-            ->where('mvt.IDT_MATAG', $args['idt_matag']); // 🛑 Keep only the MATAG filter
+            ->where('mvt.IDT_MATAG', $args['idt_matag']); // ✅ Filter by MATAG
 
-        // 👉 Only add mois and annee filter if provided
-       /* if (isset($args['mois']) && isset($args['annee'])) {
+        // ✅ Correct field names for month and year
+        if (isset($args['mois']) && isset($args['annee'])) {
             $query->where('mvt.MOIS_P', $args['mois'])
-                  ->where('mvt.ANNEE_P', $args['annee']);
-        }*/
+                  ->where('mvt.ANN_AN', $args['annee']);
+        }
 
         return $query->get();
     }
