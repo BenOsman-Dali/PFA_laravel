@@ -85,9 +85,9 @@ type FichePaieItem {
   ind_dsg: String
   mvp_mnt: Float
   sens: Int
-  tp_paie: Int
   tp_paie: String
 }
+
 
 
 type Mutation {
