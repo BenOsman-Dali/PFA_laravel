@@ -24,6 +24,12 @@ type Query {
       mvtconByMatricule(matricule: String!): [MvtCong]
     @field(resolver: "App\\GraphQL\\Queries\\MvtCongQuery@resolve")
 
+      congesByDepartment(department: String!): [Conge]
+    @field(resolver: "App\\GraphQL\\Resolvers\\CongeResolver@resolveCongesByDepartment")
+
+  allConges: [Conge]
+    @field(resolver: "App\\GraphQL\\Resolvers\\CongeResolver@resolveAllConges")
+
 }
 
 "Account of a person who utilizes this application."
@@ -32,8 +38,11 @@ type User {
   nom: String!
   prenom: String!
   email: String!
-  matricule: String! 
+  matricule: String!
+  department: String
+  role: String
 }
+
 type SoldeCongeSolde {
   solde: Float
 }
