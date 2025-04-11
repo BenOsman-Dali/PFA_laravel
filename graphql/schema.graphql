@@ -86,7 +86,9 @@ type FichePaieItem {
   mvp_mnt: Float
   sens: Int
   tp_paie: Int
+  tp_paie: String
 }
+
 
 type Mutation {
   login(
