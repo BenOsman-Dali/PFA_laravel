@@ -8,7 +8,8 @@ class FichePaieQuery
 {
     public function resolve($root, array $args)
     {
-        return DB::table('GRH_OCT.MVTPAIE as mvt')
+        return DB::connection('oracle')  // 👈 Force Oracle connection
+            ->table('GRH_OCT.MVTPAIE as mvt')
             ->join('GRH_OCT.INDEM as ind', 'mvt.IND_CODE', '=', 'ind.IND_CODE')
             ->select(
                 'mvt.IND_CODE as ind_code',
