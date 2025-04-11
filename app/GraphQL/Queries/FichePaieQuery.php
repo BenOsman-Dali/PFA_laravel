@@ -43,7 +43,7 @@ class FichePaieQuery
             'gains' => $gains->values(),
             'retenues' => $retenues->values(),
             'salaire_brut' => round($salaireBrut, 3),
-            'net_a_payer' => round($netApayer, 3),
+            'net_a_payer' => round($netAPayer, 3),
         ];
     }
 }
