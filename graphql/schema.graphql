@@ -109,12 +109,14 @@ createConge(
         etatrh: String @rules(apply: ["string"])
     ): Conge @field(resolver: "App\\GraphQL\\Mutations\\CongeMutation@update")
 
-  updateCongeByChef(
-    id: Int!
-    datedebut: DateTime
-    datefin: DateTime
-    etatchef: String
-  ): Conge @field(resolver: "App\\GraphQL\\Mutations\\CongeMutation@updateByChef")
+updateCongeByChef(
+  id: Int!
+  datedebut: DateTime
+  datefin: DateTime
+  duree: Float      
+  etatchef: String
+): Conge @field(resolver: "App\\GraphQL\\Mutations\\CongeMutation@updateByChef")
+
 
   updateCongeByRH(
     id: Int!

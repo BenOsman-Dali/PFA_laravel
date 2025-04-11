@@ -51,14 +51,29 @@ class CongeMutation {
         return $conge; // Return the updated conge
     }
     public function updateByChef($root, array $args)
-{
-    $conge = Conge::findOrFail($args['id']);
-    if (isset($args['datedebut'])) $conge->datedebut = $args['datedebut'];
-    if (isset($args['datefin'])) $conge->datefin = $args['datefin'];
-    if (isset($args['etatchef'])) $conge->etatchef = $args['etatchef'];
-    $conge->save();
-    return $conge;
-}
+    {
+        $conge = Conge::findOrFail($args['id']);
+    
+        if (isset($args['datedebut'])) {
+            $conge->datedebut = $args['datedebut'];
+        }
+    
+        if (isset($args['datefin'])) {
+            $conge->datefin = $args['datefin'];
+        }
+    
+        if (isset($args['etatchef'])) {
+            $conge->etatchef = $args['etatchef'];
+        }
+    
+        if (isset($args['duree'])) {  // ✅ ADD THIS
+            $conge->duree = $args['duree'];
+        }
+    
+        $conge->save();
+        return $conge;
+    }
+    
 
 public function updateByRH($root, array $args)
 {
@@ -67,5 +82,7 @@ public function updateByRH($root, array $args)
     $conge->save();
     return $conge;
 }
+
+
 
 }
