@@ -11,15 +11,15 @@ class TestMvtPaieQuery
         return DB::connection('oracle')
             ->table('GRH_OCT.MVTPAIE')
             ->select(
-                'IDT_MATAG',
-                'MOIS_P',    // 👈 Month field
-                'ANNEE_P',   // 👈 Year field
-                'MVP_DATECH',// 👈 Payment Date
-                'MVP_MNT',   // 👈 Amount
-                'NUM_PAIE'   // 👈 Pay number maybe useful later
+                'IDT_MATAG as idt_matag',
+                'MOIS_P as mois_p',
+                'ANNEE_P as annee_p',
+                'MVP_DATECH as mvp_datech',
+                'MVP_MNT as mvp_mnt',
+                'NUM_PAIE as num_paie'
             )
             ->where('IDT_MATAG', $args['idt_matag'])
-            ->limit(20) // Get 20 records
+            ->limit(20)
             ->get();
     }
 }
