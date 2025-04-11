@@ -27,8 +27,19 @@ type Query {
     allConges: [Conge] @field(resolver: "App\\GraphQL\\Resolvers\\CongeResolver@resolveAllConges")
 
     ficheDePaie(idt_matag: String!, mois: Int!, annee: Int!): [FichePaieItem] @field(resolver: "App\\GraphQL\\Queries\\FichePaieQuery@resolve")
+
+    testMvtPaie(idt_matag: String!): [TestMvtPaieItem] @field(resolver: "App\\GraphQL\\Queries\\TestMvtPaieQuery@resolve")
+
 }
 
+type TestMvtPaieItem {
+  idt_matag: String
+  mois_p: Int
+  annee_p: Int
+  mvp_datech: DateTime
+  mvp_mnt: Float
+  num_paie: Int
+}
 
 "Account of a person who utilizes this application."
 type User {
