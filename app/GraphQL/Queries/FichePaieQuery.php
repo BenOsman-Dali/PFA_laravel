@@ -8,7 +8,7 @@ class FichePaieQuery
 {
     public function resolve($root, array $args)
     {
-        $records = DB::connection('oracle')
+        $query = DB::connection('oracle')
             ->table('GRH_OCT.MVTPAIE as mvt')
             ->join('GRH_OCT.INDEM as ind', 'mvt.IND_CODE', '=', 'ind.IND_CODE')
             ->select(
@@ -19,14 +19,20 @@ class FichePaieQuery
                 'mvt.TP_PAIE as tp_paie'
             )
             ->where('mvt.IDT_MATAG', $args['idt_matag'])
-            ->where('mvt.MOIS_P', $args['mois'])
             ->where('mvt.ANN_AN', $args['annee'])
-            ->whereNotNull('mvt.MVP_MNT')
-            ->get();
+            ->where('mvt.MOIS_P', $args['mois'])
+            ->whereNotNull('mvt.MVP_MNT');
 
-        // Separate into GAINS and RETENUES
-        $gains = $records->where('sens', 1);
-        $retenues = $records->where('sens', -1);
+        $records = $query->get();
+
+        // ✅ Handle SENS = 2 as a GAIN
+        $gains = $records->filter(function ($item) {
+            return $item->sens == 1 || $item->sens == 2;
+        });
+
+        $retenues = $records->filter(function ($item) {
+            return $item->sens == -1;
+        });
 
         // Calculate totals
         $salaireBrut = $gains->sum('mvp_mnt');
@@ -34,10 +40,10 @@ class FichePaieQuery
         $netAPayer = $salaireBrut - $totalRetenues;
 
         return [
-            'gains' => $gains->values(),           // List of GAINS
-            'retenues' => $retenues->values(),     // List of RETENUES
+            'gains' => $gains->values(),
+            'retenues' => $retenues->values(),
             'salaire_brut' => round($salaireBrut, 3),
-            'net_a_payer' => round($netAPayer, 3),
+            'net_a_payer' => round($netApayer, 3),
         ];
     }
 }
