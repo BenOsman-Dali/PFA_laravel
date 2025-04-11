@@ -21,10 +21,7 @@ class FichePaieQuery
             ->where('mvt.IDT_MATAG', $args['idt_matag']); // 🛑 Keep only the MATAG filter
 
         // 👉 Only add mois and annee filter if provided
-        if (isset($args['mois']) && isset($args['annee'])) {
-            $query->where('mvt.MOIS_P', $args['mois'])
-                  ->where('mvt.ANNEE_P', $args['annee']);
-        }
+    
 
         return $query->get();
     }
