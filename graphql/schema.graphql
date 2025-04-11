@@ -16,24 +16,19 @@ type Query {
     conges: [Conge] @field(resolver: "App\\GraphQL\\Resolvers\\CongeResolver@resolveConges")
 
     "Retrieve solde by IDT_MATAG."
-  SoldeConge(idt_matag: String!): SoldeCongeSolde @field(resolver: "App\\GraphQL\\Queries\\SoldeCongeQuery@resolve")
+    SoldeConge(idt_matag: String!): SoldeCongeSolde @field(resolver: "App\\GraphQL\\Queries\\SoldeCongeQuery@resolve")
 
-    congesByMatricule(matricule: String!): [Conge] 
-    @field(resolver: "App\\GraphQL\\Resolvers\\CongeResolver@resolveCongesByMatricule")
+    congesByMatricule(matricule: String!): [Conge] @field(resolver: "App\\GraphQL\\Resolvers\\CongeResolver@resolveCongesByMatricule")
 
-      mvtconByMatricule(matricule: String!): [MvtCong]
-    @field(resolver: "App\\GraphQL\\Queries\\MvtCongQuery@resolve")
+    mvtconByMatricule(matricule: String!): [MvtCong] @field(resolver: "App\\GraphQL\\Queries\\MvtCongQuery@resolve")
 
-      congesByDepartment(department: String!): [Conge]
-    @field(resolver: "App\\GraphQL\\Resolvers\\CongeResolver@resolveCongesByDepartment")
+    congesByDepartment(department: String!): [Conge] @field(resolver: "App\\GraphQL\\Resolvers\\CongeResolver@resolveCongesByDepartment")
 
-  allConges: [Conge]
-    @field(resolver: "App\\GraphQL\\Resolvers\\CongeResolver@resolveAllConges")
+    allConges: [Conge] @field(resolver: "App\\GraphQL\\Resolvers\\CongeResolver@resolveAllConges")
 
-      ficheDePaie(idt_matag: String!, mois: Int!, annee: Int!): [FichePaieItem]
-    @field(resolver: "App\\GraphQL\\Queries\\FichePaieQuery@resolve")
-
+    ficheDePaie(idt_matag: String!, mois: Int!, annee: Int!): [FichePaieItem] @field(resolver: "App\\GraphQL\\Queries\\FichePaieQuery@resolve")
 }
+
 
 "Account of a person who utilizes this application."
 type User {
