@@ -2,6 +2,7 @@
 namespace App\GraphQL\Resolvers;
 
 use App\Models\Conge;
+use App\Models\User;
 
 class CongeResolver {
     public function resolveConges($root, array $args) {
