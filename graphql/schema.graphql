@@ -26,7 +26,7 @@ type Query {
 
     allConges: [Conge] @field(resolver: "App\\GraphQL\\Resolvers\\CongeResolver@resolveAllConges")
 
-    ficheDePaie(idt_matag: String!, mois: Int!, annee: Int!): [FichePaieItem] @field(resolver: "App\\GraphQL\\Queries\\FichePaieQuery@resolve")
+    ficheDePaie(idt_matag: String!, mois: Int!, annee: Int!): FichePaieGrouped @field(resolver: "App\\GraphQL\\Queries\\FichePaieQuery@resolve")
 
     testMvtPaie(idt_matag: String!): [TestMvtPaieItem] @field(resolver: "App\\GraphQL\\Queries\\TestMvtPaieQuery@resolve")
 
@@ -40,6 +40,22 @@ type TestMvtPaieItem {
   mvp_mnt: Float
   num_paie: Int
 }
+
+type FichePaieItem {
+  ind_code: Int
+  ind_dsg: String
+  mvp_mnt: Float
+  sens: Int
+  tp_paie: String
+}
+
+type FichePaieGrouped {
+  gains: [FichePaieItem!]!
+  retenues: [FichePaieItem!]!
+  salaire_brut: Float!
+  net_a_payer: Float!
+}
+
 
 "Account of a person who utilizes this application."
 type User {
