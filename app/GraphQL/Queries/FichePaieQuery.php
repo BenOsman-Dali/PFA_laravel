@@ -16,11 +16,12 @@ class FichePaieQuery
   // Full corrected fetch
   $identity = IdTagent::select(
     'IDT_MATAG',
-    'IDT_NOMAG as NOM',
-    'IDT_PRNAG as PRENOM',
-    'IDT_FON_CODE as POSTE',
-    'IDT_AFFECT_GEO as SERVICE',
-    'IDT_BNK as BANQUE'
+    'IDT_NOMAG',
+    'IDT_PRNAG',
+    'IDT_FON_CODE',
+    'IDT_AFFECT_GEO',
+    'IDT_BNK',
+    'RIB'
 )
 ->where('IDT_MATAG', $idt_matag)
 ->first();
