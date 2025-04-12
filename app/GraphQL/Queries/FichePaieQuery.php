@@ -14,65 +14,30 @@ class FichePaieQuery
         $annee = $args['annee'];
         $mois = $args['mois'];
 
-        Log::debug('Received arguments:', [
-            'idt_matag' => $idt_matag,
-            'annee' => $annee,
-            'mois' => $mois
-        ]);
+        Log::debug('Received arguments:', compact('idt_matag', 'annee', 'mois'));
 
-        // Fetch identity
+        // Identity
         $rawIdentity = IdTagent::select(
-                'IDT_MATAG',
-                'IDT_NOMAG',
-                'IDT_PRNAG',
-                'IDT_FON_CODE',
-                'IDT_AFFECT_GEO',
-                'IDT_BNK',
-                'RIB'
-            )
-            ->where('IDT_MATAG', (int) $idt_matag)
-            ->first();
+            'IDT_MATAG', 'IDT_NOMAG', 'IDT_PRNAG', 'IDT_FON_CODE', 'IDT_AFFECT_GEO', 'IDT_BNK', 'RIB'
+        )->where('IDT_MATAG', (int) $idt_matag)->first();
 
-        Log::debug('Fetched raw identity:', [
-            'rawIdentity' => $rawIdentity
-        ]);
+        $posteLabel = $rawIdentity?->idt_fon_code ? DB::connection('oracle')->table('GRH_OCT.FONCTION')
+            ->where('FON_CODE', $rawIdentity->idt_fon_code)->value('FON_DSG') : null;
 
-        $identity = null;
-        if ($rawIdentity) {
-            // Fetch POSTE label
-            $posteLabel = null;
-            if ($rawIdentity->idt_fon_code) {
-                $posteLabel = DB::connection('oracle')
-                    ->table('GRH_OCT.FONCTION')
-                    ->where('FON_CODE', $rawIdentity->idt_fon_code)
-                    ->value('FON_DSG');
-            }
+        $bankLabel = $rawIdentity?->idt_bnk ? DB::connection('oracle')->table('GRH_OCT.BANQUE')
+            ->where('BNQ_CODE', $rawIdentity->idt_bnk)->value('BNQ_DSG') : null;
 
-            // Fetch BANQUE label
-            $bankLabel = null;
-            if ($rawIdentity->idt_bnk) {
-                $bankLabel = DB::connection('oracle')
-                    ->table('GRH_OCT.BANQUE')
-                    ->where('BNQ_CODE', $rawIdentity->idt_bnk)
-                    ->value('BNQ_DSG');
-            }
+        $identity = $rawIdentity ? [
+            'IDT_MATAG' => $rawIdentity->idt_matag,
+            'NOM'       => $rawIdentity->idt_nomag,
+            'PRENOM'    => $rawIdentity->idt_prnag,
+            'POSTE'     => $posteLabel,
+            'SERVICE'   => $rawIdentity->idt_affect_geo,
+            'BANQUE'    => $bankLabel,
+            'RIB'       => $rawIdentity->rib,
+        ] : null;
 
-            $identity = [
-                'IDT_MATAG' => $rawIdentity->idt_matag ?? '',
-                'NOM'       => $rawIdentity->idt_nomag ?? '',
-                'PRENOM'    => $rawIdentity->idt_prnag ?? '',
-                'POSTE'     => $posteLabel ?? '',
-                'SERVICE'   => $rawIdentity->idt_affect_geo ?? '',
-                'BANQUE'    => $bankLabel ?? '',
-                'RIB'       => $rawIdentity->rib ?? '',
-            ];
-        }
-
-        Log::debug('Mapped identity:', [
-            'identity' => $identity
-        ]);
-
-        // Fetch gains and retenues
+        // MVTPAIE (Gains and Retenues)
         $records = DB::connection('oracle')
             ->table('GRH_OCT.MVTPAIE as mvt')
             ->join('GRH_OCT.INDEM as ind', 'mvt.IND_CODE', '=', 'ind.IND_CODE')
@@ -89,33 +54,38 @@ class FichePaieQuery
             ->whereNotNull('mvt.MVP_MNT')
             ->get();
 
-        Log::debug('Fetched records:', [
-            'records' => $records
-        ]);
-
-        $gains = $records->filter(fn($item) => $item->sens == 1 || $item->sens == 2)->values();
-        $retenues = $records->filter(fn($item) => $item->sens == -1)->values();
+        $gains = $records->filter(fn($r) => $r->sens == 1 || $r->sens == 2)->values();
+        $retenues = $records->filter(fn($r) => $r->sens == -1)->values();
 
         $salaireBrut = $gains->sum('mvp_mnt');
         $totalRetenues = $retenues->sum('mvp_mnt');
         $netAPayer = $salaireBrut - $totalRetenues;
 
-        // Fetch CUM_IMPOSABLE and CUM_IRPP
-        $paieMois = DB::connection('oracle')
-            ->table('GRH_OCT.PAIE_MOIS')
+        // CUMULS
+        $paieMois = DB::connection('oracle')->table('GRH_OCT.PAIE_MOIS')
             ->select('CUM_IMPOSABLE', 'CUM_IRPP')
             ->where('IDT_MATAG', $idt_matag)
             ->where('ANNEE', $annee)
             ->where('MOIS', $mois)
             ->first();
 
-        $cumImposable = $paieMois?->cum_imposable ?? 0;
-        $cumIrpp = $paieMois?->cum_irpp ?? 0;
+        // RETENUES SOCIALES (RETPAT)
+        $retenuesSociales = DB::connection('oracle')
+            ->table('GRH_OCT.RETPAT as p')
+            ->join('GRH_OCT.RETENUE as r', 'p.RET_CODE', '=', 'r.RET_CODE')
+            ->select('p.RET_CODE', 'r.RET_DSGAR as libelle_ar', 'p.RTP_MNT as montant')
+            ->where('p.RTP_ANNEE', $annee)
+            ->where('p.RTP_MOIS', $mois)
+            ->where('p.CLI_CNRPS', $idt_matag)
+            ->get();
 
-        Log::debug('Fetched CUM_IMPOSABLE and CUM_IRPP:', [
-            'cum_imposable' => $cumImposable,
-            'cum_irpp' => $cumIrpp
-        ]);
+        // CAPITAL DÉCÈS (DET_PRIME)
+        $capitalDeces = DB::connection('oracle')
+            ->table('GRH_OCT.DET_PRIME')
+            ->select('LIBELLE', 'CAPITAL', 'TAUX_A', 'MNT_PRIME')
+            ->where('LIBELLE', 'like', '%CAPITAL%')
+            ->orWhere('LIBELLE', 'like', '%DÉCÈS%')
+            ->get();
 
         return [
             'identity' => $identity,
@@ -123,8 +93,10 @@ class FichePaieQuery
             'retenues' => $retenues,
             'salaire_brut' => round($salaireBrut, 3),
             'net_a_payer' => round($netAPayer, 3),
-            'cum_imposable' => round($cumImposable, 3),
-            'cum_irpp' => round($cumIrpp, 3),
+            'cum_imposable' => round($paieMois?->cum_imposable ?? 0, 3),
+            'cum_irpp' => round($paieMois?->cum_irpp ?? 0, 3),
+            'retenues_sociales' => $retenuesSociales,
+            'capital_deces' => $capitalDeces,
         ];
     }
 }

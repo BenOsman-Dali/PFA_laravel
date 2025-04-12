@@ -67,10 +67,21 @@ type FichePaieGrouped {
   net_a_payer: Float!
   cum_imposable: Float
   cum_irpp: Float
+  retenues_sociales: [RetenueSociale!]!
+  capital_deces: [CapitalDeces!]!
+}
+type RetenueSociale {
+  RET_CODE: Int
+  libelle_ar: String
+  montant: Float
 }
 
-
-
+type CapitalDeces {
+  LIBELLE: String
+  CAPITAL: Float
+  TAUX_A: Float
+  MNT_PRIME: Float
+}
 
 "Account of a person who utilizes this application."
 type User {
