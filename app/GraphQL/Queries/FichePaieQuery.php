@@ -38,17 +38,18 @@ class FichePaieQuery
         ]);
 
         $identity = null;
-        if ($rawIdentity) {
-            $identity = [
-                'IDT_MATAG' => $rawIdentity->IDT_MATAG ?? '',
-                'NOM'       => $rawIdentity->IDT_NOMAG ?? '',
-                'PRENOM'    => $rawIdentity->IDT_PRNAG ?? '',
-                'POSTE'     => $rawIdentity->IDT_FON_CODE ?? '',
-                'SERVICE'   => $rawIdentity->IDT_AFFECT_GEO ?? '',
-                'BANQUE'    => $rawIdentity->IDT_BNK ?? '',
-                'RIB'       => $rawIdentity->RIB ?? '',
-            ];
-        }
+if ($rawIdentity) {
+    $identity = [
+        'IDT_MATAG' => $rawIdentity->idt_matag ?? '',
+        'NOM'       => $rawIdentity->idt_nomag ?? '',
+        'PRENOM'    => $rawIdentity->idt_prnag ?? '',
+        'POSTE'     => $rawIdentity->idt_fon_code ?? '',
+        'SERVICE'   => $rawIdentity->idt_affect_geo ?? '',
+        'BANQUE'    => $rawIdentity->idt_bnk ?? '',
+        'RIB'       => $rawIdentity->rib ?? '',
+    ];
+}
+
 
         Log::debug('Mapped identity:', [
             'identity' => $identity
