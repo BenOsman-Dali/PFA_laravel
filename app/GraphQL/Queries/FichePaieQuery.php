@@ -18,15 +18,8 @@ class FichePaieQuery
 
         // Fetch Identity
         $rawIdentity = IdTagent::select(
-            'IDT_MATAG',
-            'IDT_NOMAG',
-            'IDT_PRNAG',
-            'IDT_FON_CODE',
-            'IDT_AFFECT_GEO',
-            'IDT_BNK',
-            'RIB',
-            'IDT_CATEGORIE',
-            'IDT_CLASSEP'
+            'IDT_MATAG', 'IDT_NOMAG', 'IDT_PRNAG', 'IDT_FON_CODE', 
+            'IDT_AFFECT_GEO', 'IDT_BNK', 'RIB', 'IDT_CATEGORIE', 'IDT_CLASSEP'
         )->where('IDT_MATAG', (int) $idt_matag)->first();
 
         $posteLabel = $rawIdentity?->idt_fon_code ? DB::connection('oracle')->table('GRH_OCT.FONCTION')
@@ -47,54 +40,68 @@ class FichePaieQuery
             'CLASSE'    => $rawIdentity->idt_classep,
         ] : null;
 
-        // Fetch Main Salary Data from RECAPAIE
-        $recap = DB::connection('oracle')
-            ->table('GRH_OCT.RECAPAIE')
+        // Fetch Movements
+        $records = DB::connection('oracle')
+            ->table('GRH_OCT.MVTPAIE as mvt')
+            ->leftJoin('GRH_OCT.INDEM as ind', 'mvt.IND_CODE', '=', 'ind.IND_CODE')
             ->select(
-                'BRUT',
-                'MRP_IR',
-                'MRP_SALN',
-                'CUM_IMPOSABLE',
-                'CUM_IMPOT',
-                'CNRPS1',
-                'CNRPS2',
-                'CNRPS3'
+                'mvt.IND_CODE as ind_code',
+                'ind.IND_DSG as ind_dsg',
+                'mvt.MVP_MNT as mvp_mnt',
+                'mvt.SENS as sens',
+                'mvt.TP_PAIE as tp_paie'
             )
+            ->where('mvt.IDT_MATAG', $idt_matag)
+            ->where('mvt.ANN_AN', $annee)
+            ->where('mvt.MOIS_P', $mois)
+            ->whereNotNull('mvt.MVP_MNT')
+            ->get();
+
+        $gains = $records->filter(fn($r) => $r->sens == 1 || $r->sens == 2)->values();
+        $retenues = $records->filter(fn($r) => $r->sens == -1)->values();
+
+        $salaireDeBase = $gains->firstWhere('ind_dsg', 'like', '%Salaire de Base%');
+        $prc = $gains->firstWhere('ind_dsg', 'like', '%P.R.C%');
+
+        // Cumul Data
+        $paieMois = DB::connection('oracle')->table('GRH_OCT.PAIE_MOIS')
+            ->select('CUM_IMPOSABLE', 'CUM_IRPP')
             ->where('IDT_MATAG', $idt_matag)
-            ->where('ANN_AN', $annee)
+            ->where('ANNEE', $annee)
+            ->where('MOIS', $mois)
             ->first();
 
-        if (!$recap) {
-            return null; // No data for this employee this month
-        }
+        // No Retenues sociales
+        $retenuesSociales = [];
 
-        // Prepare special social retenues
-        $retenuesSociales = [
-            ['RET_CODE' => 1, 'libelle_ar' => 'CNRPS1', 'montant' => (float) $recap->cnrps1],
-            ['RET_CODE' => 2, 'libelle_ar' => 'CNRPS2', 'montant' => (float) $recap->cnrps2],
-            ['RET_CODE' => 3, 'libelle_ar' => 'CNRPS3', 'montant' => (float) $recap->cnrps3],
-        ];
+        // Capital Décès
+        $capitalDeces = DB::connection('oracle')
+            ->table('GSTK.DET_PRIME')
+            ->select('LIBELLE', 'CAPITAL', 'TAUX_A', 'MNT_PRIME')
+            ->where(function ($query) {
+                $query->where('LIBELLE', 'like', '%CAPITAL%')
+                      ->orWhere('LIBELLE', 'like', '%DÉCÈS%');
+            })
+            ->get();
 
-        // Final sums
-        $salaireBrut = (float) $recap->brut;
-        $netAPayer = (float) $recap->mrp_saln;
-        $cumImposable = (float) $recap->cum_imposable;
-        $cumIrpp = (float) $recap->cum_impot;
+        $salaireBrut = $gains->sum('mvp_mnt');
+        $totalRetenues = $retenues->sum('mvp_mnt') + collect($retenuesSociales)->sum('montant') + $capitalDeces->sum('MNT_PRIME');
+        $netAPayer = $salaireBrut - $totalRetenues;
 
         return [
             'identity' => $identity,
-            'gains_fixe' => [],
-            'gains_variable' => [],
-            'retenues_fixe' => [],
-            'retenues_variable' => [],
-            'salaire_de_base' => null,
-            'prc' => null,
+            'gains_fixe' => $gains->filter(fn($r) => $r->tp_paie == 1)->values(),
+            'gains_variable' => $gains->filter(fn($r) => $r->tp_paie != 1)->values(),
+            'retenues_fixe' => $retenues->filter(fn($r) => $r->tp_paie == 1)->values(),
+            'retenues_variable' => $retenues->filter(fn($r) => $r->tp_paie != 1)->values(),
+            'salaire_de_base' => $salaireDeBase,
+            'prc' => $prc,
             'salaire_brut' => round($salaireBrut, 3),
             'net_a_payer' => round($netAPayer, 3),
-            'cum_imposable' => round($cumImposable, 3),
-            'cum_irpp' => round($cumIrpp, 3),
-            'retenues_sociales' => $retenuesSociales,
-            'capital_deces' => [],
+            'cum_imposable' => round($paieMois?->cum_imposable ?? 0, 3),
+            'cum_irpp' => round($paieMois?->cum_irpp ?? 0, 3),
+            'retenues_sociales' => [],
+            'capital_deces' => $capitalDeces,
         ];
     }
 }
