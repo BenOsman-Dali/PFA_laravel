@@ -11,17 +11,21 @@ class CongeMutation {
     // Create method to handle the file upload and saving it in 'public/certificats'
     public function create($root, array $args)
     {
-        $filePath = null;  // Initialize the filePath as null
-    
-        // Check if the file is provided, if it's not provided, set it to null
+        Log::info('Creating Conge with input:', $args);  // Log the input
+
+        $filePath = null;
+
         if (isset($args['certificat']) && $args['certificat']) {
-            $file = $args['certificat'];  // Get the file from GraphQL mutation
-            
+            Log::info('File received:', [$args['certificat']]);  // Log the file info
+
             // Generate a unique file name and store the file
-            $fileName = time() . '_' . $file->getClientOriginalName();
-            $filePath = $file->move(public_path('certificats'), $fileName);  // Store the file
+            $file = $args['certificat'];  // Get the file from the mutation
+            $fileName = time().'_'.$file->getClientOriginalName();
+            $filePath = $file->move(public_path('certificats'), $fileName);  // Store file in 'public/certificats' folder
+
+            Log::info('File stored at path:', [$filePath]);  // Log the file storage path
         }
-    
+
         // Now create the new Conge record and save it
         $conge = Conge::create([
             'nom' => $args['nom'],
@@ -33,13 +37,13 @@ class CongeMutation {
             'etatchef' => $args['etatchef'],
             'etatrh' => $args['etatrh'],
             'typeconge' => $args['typeconge'],
-            // Save the file path or null (if no file uploaded)
-            'certificat' => $filePath ? 'certificats/' . $fileName : null,  // Save file path or null
+            'certificat' => $filePath ? 'certificats/'.$fileName : null,  // Save file path or null
         ]);
-    
+
+        Log::info('Conge created successfully:', $conge->toArray());  // Log the created Conge
+
         return $conge;
     }
-    
     
 
     // Update method to handle updating the file if provided
