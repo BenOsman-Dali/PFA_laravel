@@ -18,18 +18,16 @@ class FichePaieQuery
 
         // Fetch Identity
         $rawIdentity = IdTagent::select(
-            'IDT_MATAG', 
-            'IDT_NOMAG', 
-            'IDT_PRNAG', 
-            'IDT_FON_CODE', 
-            'IDT_AFFECT_GEO', 
-            'IDT_BNK', 
+            'IDT_MATAG',
+            'IDT_NOMAG',
+            'IDT_PRNAG',
+            'IDT_FON_CODE',
+            'IDT_AFFECT_GEO',
+            'IDT_BNK',
             'RIB',
-            'IDT_CATEGORIE', 
-            'IDT_CLASSEP' 
+            'IDT_CATEGORIE',
+            'IDT_CLASSEP'
         )->where('IDT_MATAG', (int) $idt_matag)->first();
-        
-        
 
         $posteLabel = $rawIdentity?->idt_fon_code ? DB::connection('oracle')->table('GRH_OCT.FONCTION')
             ->where('FON_CODE', $rawIdentity->idt_fon_code)->value('FON_DSG') : null;
@@ -37,18 +35,17 @@ class FichePaieQuery
         $bankLabel = $rawIdentity?->idt_bnk ? DB::connection('oracle')->table('GRH_OCT.BANQUE')
             ->where('BNQ_CODE', $rawIdentity->idt_bnk)->value('BNQ_DSG') : null;
 
-            $identity = $rawIdentity ? [
-                'IDT_MATAG' => $rawIdentity->idt_matag,
-                'NOM'       => $rawIdentity->idt_nomag,
-                'PRENOM'    => $rawIdentity->idt_prnag,
-                'POSTE'     => $posteLabel,
-                'SERVICE'   => $rawIdentity->idt_affect_geo,
-                'BANQUE'    => $bankLabel,
-                'RIB'       => $rawIdentity->rib,
-                'CATEGORIE' => $rawIdentity->idt_categorie,
-                'CLASSE'    => $rawIdentity->idt_classep,
-            ] : null;
-            
+        $identity = $rawIdentity ? [
+            'IDT_MATAG' => $rawIdentity->idt_matag,
+            'NOM'       => $rawIdentity->idt_nomag,
+            'PRENOM'    => $rawIdentity->idt_prnag,
+            'POSTE'     => $posteLabel,
+            'SERVICE'   => $rawIdentity->idt_affect_geo,
+            'BANQUE'    => $bankLabel,
+            'RIB'       => $rawIdentity->rib,
+            'CATEGORIE' => (string) $rawIdentity->idt_categorie,
+            'CLASSE'    => $rawIdentity->idt_classep,
+        ] : null;
 
         // Fetch Gains and Retenues (MVTPAIE)
         $records = DB::connection('oracle')
@@ -70,15 +67,8 @@ class FichePaieQuery
         $gains = $records->filter(fn($r) => $r->sens == 1 || $r->sens == 2)->values();
         $retenues = $records->filter(fn($r) => $r->sens == -1)->values();
 
-        // Split Fixe/Variable
-        $gainsFixe = $gains->filter(fn($r) => $r->tp_paie == 1)->values();
-        $gainsVariable = $gains->filter(fn($r) => $r->tp_paie != 1)->values();
-
-        $retenuesFixe = $retenues->filter(fn($r) => $r->tp_paie == 1)->values();
-        $retenuesVariable = $retenues->filter(fn($r) => $r->tp_paie != 1)->values();
-
         // Special Matching Salaire de Base & PRC
-        $salaireDeBase = $gains->firstWhere('ind_dsg', 'like', 'Salaire de Base%');
+        $salaireDeBase = $gains->firstWhere('ind_dsg', 'like', '%Salaire de Base%');
         $prc = $gains->firstWhere('ind_dsg', 'like', '%P.R.C%');
 
         // CUMULS
@@ -89,21 +79,19 @@ class FichePaieQuery
             ->where('MOIS', $mois)
             ->first();
 
-        // RETENUES SOCIALES
+        // RETENUES SOCIALES (correct schema GSTK)
         $retenuesSociales = DB::connection('oracle')
-        ->table('GSTK.RETPAT as p')
-        ->join('GSTK.RETENUE as r', 'p.RET_CODE', '=', 'r.RET_CODE')
-    
+            ->table('GSTK.RETPAT as p')
+            ->join('GSTK.RETENUE as r', 'p.RET_CODE', '=', 'r.RET_CODE')
             ->select('p.RET_CODE', 'r.RET_DSGAR as libelle_ar', 'p.RTP_MNT as montant')
             ->where('p.RTP_ANNEE', $annee)
             ->where('p.RTP_MOIS', $mois)
             ->where('p.CLI_CNRPS', $idt_matag)
             ->get();
 
-        // CAPITAL DECÈS
+        // CAPITAL DECÈS (correct schema GSTK)
         $capitalDeces = DB::connection('oracle')
-    ->table('GSTK.DET_PRIME')
-
+            ->table('GSTK.DET_PRIME')
             ->select('LIBELLE', 'CAPITAL', 'TAUX_A', 'MNT_PRIME')
             ->where(function ($query) {
                 $query->where('LIBELLE', 'like', '%CAPITAL%')
@@ -118,10 +106,10 @@ class FichePaieQuery
 
         return [
             'identity' => $identity,
-            'gains_fixe' => $gainsFixe,
-            'gains_variable' => $gainsVariable,
-            'retenues_fixe' => $retenuesFixe,
-            'retenues_variable' => $retenuesVariable,
+            'gains_fixe' => $gains->filter(fn($r) => $r->tp_paie == 1)->values(),
+            'gains_variable' => $gains->filter(fn($r) => $r->tp_paie != 1)->values(),
+            'retenues_fixe' => $retenues->filter(fn($r) => $r->tp_paie == 1)->values(),
+            'retenues_variable' => $retenues->filter(fn($r) => $r->tp_paie != 1)->values(),
             'salaire_de_base' => $salaireDeBase,
             'prc' => $prc,
             'salaire_brut' => round($salaireBrut, 3),
