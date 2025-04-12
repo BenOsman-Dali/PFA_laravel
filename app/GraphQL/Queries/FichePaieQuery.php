@@ -23,8 +23,9 @@ class FichePaieQuery
             'IDT_BNK',
             'RIB'
         )
-        ->where('IDT_MATAG', $idt_matag)
+        ->where('IDT_MATAG', (int) $idt_matag) // Force as integer to match Oracle database
         ->first();
+    
 
         // Map to match GraphQL FicheIdentite type
         $identity = null;
