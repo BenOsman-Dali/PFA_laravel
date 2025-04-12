@@ -19,7 +19,7 @@ class FichePaieQuery
         // Fetch Identity
         $rawIdentity = IdTagent::select(
             'IDT_MATAG', 'IDT_NOMAG', 'IDT_PRNAG', 'IDT_FON_CODE', 'IDT_AFFECT_GEO', 'IDT_BNK', 'RIB',
-            'IDT_CAT', 'IDT_ECH', 'IDT_CLS', 'IDT_NBENF' // Added more fields!
+            'IDT_CAT', 'IDT_ECH', 'IDT_CLS' 
         )->where('IDT_MATAG', (int) $idt_matag)->first();
 
         $posteLabel = $rawIdentity?->idt_fon_code ? DB::connection('oracle')->table('GRH_OCT.FONCTION')
@@ -39,7 +39,6 @@ class FichePaieQuery
             'CATEGORIE' => $rawIdentity->idt_cat,
             'ECHELON'   => $rawIdentity->idt_ech,
             'CLASSE'    => $rawIdentity->idt_cls,
-            'NB_ENFANT' => $rawIdentity->idt_nbenf,
         ] : null;
 
         // Fetch Gains and Retenues (MVTPAIE)

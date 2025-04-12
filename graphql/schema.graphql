@@ -85,7 +85,6 @@ type FicheIdentite {
   CATEGORIE: String
   ECHELON: String
   CLASSE: String
-  NB_ENFANT: Int
 }
 
 type RetenueSociale {
