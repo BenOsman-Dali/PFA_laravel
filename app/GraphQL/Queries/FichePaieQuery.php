@@ -51,6 +51,7 @@ if ($rawIdentity) {
 }
 
 
+
         Log::debug('Mapped identity:', [
             'identity' => $identity
         ]);
