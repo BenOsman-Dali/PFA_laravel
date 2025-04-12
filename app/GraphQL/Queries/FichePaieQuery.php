@@ -2,8 +2,7 @@
 
 namespace App\GraphQL\Queries;
 
-use Illuminate\Support\Facades\Log; // at the top
-use App\Models\IdTagent;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 
 class FichePaieQuery
@@ -20,43 +19,55 @@ class FichePaieQuery
             'mois' => $mois
         ]);
 
-        // Fetch identity
-        $rawIdentity = IdTagent::select(
-                'IDT_MATAG',
-                'IDT_NOMAG',
-                'IDT_PRNAG',
-                'IDT_FON_CODE',
-                'IDT_AFFECT_GEO',
-                'IDT_BNK',
-                'RIB'
+        // ✅ Fetch identity with Poste label and Bank name
+        $rawIdentity = DB::connection('oracle')
+            ->table('GRH_OCT.IDTAGENT as a')
+            ->leftJoin('GRH_OCT.FONCTION as f', 'a.IDT_FON_CODE', '=', 'f.FON_CODE')
+            ->leftJoin('BANQUE as b', 'a.IDT_BNK', '=', 'b.COD_BANQUE')
+            ->select(
+                'a.IDT_MATAG',
+                'a.IDT_NOMAG',
+                'a.IDT_PRNAG',
+                'f.FON_DSG as POSTE_LABEL',
+                'a.IDT_AFFECT_GEO',
+                'b.LIB_BANQUE as BANK_NAME',
+                'a.RIB',
+                'a.IDT_DATREC',
+                'a.IDT_DATTIT',
+                'a.IDT_NB_ENF_IMP',
+                'a.IDT_NB_ENF_ALL'
             )
-            ->where('IDT_MATAG', (int) $idt_matag)
+            ->where('a.IDT_MATAG', (int) $idt_matag)
             ->first();
 
         Log::debug('Fetched raw identity:', [
             'rawIdentity' => $rawIdentity
         ]);
 
+        // ✅ Map identity
         $identity = null;
-if ($rawIdentity) {
-    $identity = [
-        'IDT_MATAG' => $rawIdentity->idt_matag ?? '',
-        'NOM'       => $rawIdentity->idt_nomag ?? '',
-        'PRENOM'    => $rawIdentity->idt_prnag ?? '',
-        'POSTE'     => $rawIdentity->idt_fon_code ?? '',
-        'SERVICE'   => $rawIdentity->idt_affect_geo ?? '',
-        'BANQUE'    => $rawIdentity->idt_bnk ?? '',
-        'RIB'       => $rawIdentity->rib ?? '',
-    ];
-}
-
-
+        if ($rawIdentity) {
+            $identity = [
+                'IDT_MATAG' => $rawIdentity->idt_matag ?? '',
+                'NOM' => $rawIdentity->idt_nomag ?? '',
+                'PRENOM' => $rawIdentity->idt_prnag ?? '',
+                'POSTE' => $rawIdentity->poste_label ?? '',   // Poste label (dynamic)
+                'SERVICE' => $rawIdentity->idt_affect_geo ?? '',
+                'BANQUE' => $rawIdentity->bank_name ?? '',
+                'RIB' => $rawIdentity->rib ?? '',
+                // Optional fields if you want to expose more later
+                //'DATE_RECRUTEMENT' => $rawIdentity->idt_datrec ?? '',
+                //'DATE_TITULARISATION' => $rawIdentity->idt_dattit ?? '',
+                //'NB_ENF_IMP' => $rawIdentity->idt_nb_enf_imp ?? 0,
+                //'NB_ENF_ALL' => $rawIdentity->idt_nb_enf_all ?? 0,
+            ];
+        }
 
         Log::debug('Mapped identity:', [
             'identity' => $identity
         ]);
 
-        // Fetch gains and retenues
+        // ✅ Fetch gains and retenues
         $records = DB::connection('oracle')
             ->table('GRH_OCT.MVTPAIE as mvt')
             ->join('GRH_OCT.INDEM as ind', 'mvt.IND_CODE', '=', 'ind.IND_CODE')
