@@ -176,19 +176,21 @@ createConge(
     datefin: DateTime! @rules(apply: ["required"]),
     duree: Float! @rules(apply: ["required"]), 
     etatchef: String! @rules(apply: ["required"]),
-    etatrh: String! @rules(apply: ["required"])
-): Conge @field(resolver: "App\\GraphQL\\Mutations\\CongeMutation@create")
+    etatrh: String! @rules(apply: ["required"]),
+    typeconge: Int! @rules(apply: ["required", "in:0,1"])
+  ): Conge @field(resolver: "App\\GraphQL\\Mutations\\CongeMutation@create")
 
     updateConge(
-        id: Int! @rules(apply: ["required", "exists:conges,id"]), # Ensure that the ID exists
-        nom: String @rules(apply: ["string"]),
-        prenom: String @rules(apply: ["string"]),
-        datedebut: DateTime,
-        datefin: DateTime,
-        duree: Int @rules(apply: ["integer"]),
-        etatchef: String @rules(apply: ["string"]),
-        etatrh: String @rules(apply: ["string"])
-    ): Conge @field(resolver: "App\\GraphQL\\Mutations\\CongeMutation@update")
+    id: Int! @rules(apply: ["required", "exists:conges,id"]),
+    nom: String @rules(apply: ["string"]),
+    prenom: String @rules(apply: ["string"]),
+    datedebut: DateTime,
+    datefin: DateTime,
+    duree: Int @rules(apply: ["integer"]),
+    etatchef: String @rules(apply: ["string"]),
+    etatrh: String @rules(apply: ["string"]),
+    typeconge: Int @rules(apply: ["in:0,1"])
+  ): Conge @field(resolver: "App\\GraphQL\\Mutations\\CongeMutation@update")
 
 updateCongeByChef(
   id: Int!
@@ -220,7 +222,8 @@ type Conge {
     prenom: String!
     datedebut: DateTime!
     datefin: DateTime!
-    duree: Float! 
+    duree: Float!
     etatchef: String!
     etatrh: String!
+    typeconge: Int! 
 }

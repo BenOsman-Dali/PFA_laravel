@@ -9,7 +9,8 @@ class Conge extends Model
 {
     use HasFactory;
 
-    protected $table = 'conges'; // Specify the table name if different from convention
+    protected $table = 'conges'; // Explicitly defining the table
+
     protected $fillable = [
         'nom',
         'prenom',
@@ -19,5 +20,6 @@ class Conge extends Model
         'duree',
         'etatchef',
         'etatrh',
+        'typeconge',
     ];
 }
