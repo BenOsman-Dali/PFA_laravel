@@ -3,6 +3,7 @@
 namespace App\GraphQL\Queries;
 
 use Illuminate\Support\Facades\DB;
+use App\Models\IdTagent;
 
 class FichePaieQuery
 {
@@ -13,9 +14,7 @@ class FichePaieQuery
         $mois = $args['mois'];
 
   // Full corrected fetch
-$identity = DB::connection('oracle')
-->table('GRH_OCT.IDTAGENT')
-->select(
+  $identity = IdTagent::select(
     'IDT_MATAG',
     'IDT_NOMAG as NOM',
     'IDT_PRNAG as PRENOM',
@@ -23,9 +22,8 @@ $identity = DB::connection('oracle')
     'IDT_AFFECT_GEO as SERVICE',
     'IDT_BNK as BANQUE'
 )
-->where('IDT_MATAG', (int) $idt_matag) // <-- force integer cast here
+->where('IDT_MATAG', $idt_matag)
 ->first();
-
 
         // Fetch gains and retenues
         $records = DB::connection('oracle')
