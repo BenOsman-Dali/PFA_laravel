@@ -87,6 +87,7 @@ type FicheIdentite {
   CLASSE: String
 }
 
+
 type RetenueSociale {
   RET_CODE: Int
   libelle_ar: String

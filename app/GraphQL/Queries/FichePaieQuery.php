@@ -18,9 +18,18 @@ class FichePaieQuery
 
         // Fetch Identity
         $rawIdentity = IdTagent::select(
-            'IDT_MATAG', 'IDT_NOMAG', 'IDT_PRNAG', 'IDT_FON_CODE', 'IDT_AFFECT_GEO', 'IDT_BNK', 'RIB',
-            'IDT_CAT', 'IDT_ECH', 'IDT_CLS' 
+            'IDT_MATAG', 
+            'IDT_NOMAG', 
+            'IDT_PRNAG', 
+            'IDT_FON_CODE', 
+            'IDT_AFFECT_GEO', 
+            'IDT_BNK', 
+            'RIB',
+            'IDT_CATEGORIE', 
+            'IDT_ECH', 
+            'IDT_CLASSEP'
         )->where('IDT_MATAG', (int) $idt_matag)->first();
+        
 
         $posteLabel = $rawIdentity?->idt_fon_code ? DB::connection('oracle')->table('GRH_OCT.FONCTION')
             ->where('FON_CODE', $rawIdentity->idt_fon_code)->value('FON_DSG') : null;
@@ -28,18 +37,19 @@ class FichePaieQuery
         $bankLabel = $rawIdentity?->idt_bnk ? DB::connection('oracle')->table('GRH_OCT.BANQUE')
             ->where('BNQ_CODE', $rawIdentity->idt_bnk)->value('BNQ_DSG') : null;
 
-        $identity = $rawIdentity ? [
-            'IDT_MATAG' => $rawIdentity->idt_matag,
-            'NOM'       => $rawIdentity->idt_nomag,
-            'PRENOM'    => $rawIdentity->idt_prnag,
-            'POSTE'     => $posteLabel,
-            'SERVICE'   => $rawIdentity->idt_affect_geo,
-            'BANQUE'    => $bankLabel,
-            'RIB'       => $rawIdentity->rib,
-            'CATEGORIE' => $rawIdentity->idt_cat,
-            'ECHELON'   => $rawIdentity->idt_ech,
-            'CLASSE'    => $rawIdentity->idt_cls,
-        ] : null;
+            $identity = $rawIdentity ? [
+                'IDT_MATAG' => $rawIdentity->idt_matag,
+                'NOM'       => $rawIdentity->idt_nomag,
+                'PRENOM'    => $rawIdentity->idt_prnag,
+                'POSTE'     => $posteLabel,
+                'SERVICE'   => $rawIdentity->idt_affect_geo,
+                'BANQUE'    => $bankLabel,
+                'RIB'       => $rawIdentity->rib,
+                'CATEGORIE' => $rawIdentity->idt_categorie,
+                'ECHELON'   => $rawIdentity->idt_ech,
+                'CLASSE'    => $rawIdentity->idt_classep,
+            ] : null;
+            
 
         // Fetch Gains and Retenues (MVTPAIE)
         $records = DB::connection('oracle')
