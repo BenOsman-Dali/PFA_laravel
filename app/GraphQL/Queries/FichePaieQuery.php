@@ -38,26 +38,39 @@ class FichePaieQuery
         ]);
 
         $identity = null;
-if ($rawIdentity) {
-    $posteLabel = null;
-    if ($rawIdentity->idt_fon_code) {
-        $posteLabel = DB::connection('oracle')
-            ->table('GRH_OCT.FONCTION')
-            ->where('FON_CODE', $rawIdentity->idt_fon_code)
-            ->value('FON_DSG');
-    }
+        if ($rawIdentity) {
+            // Fetch POSTE label
+            $posteLabel = null;
+            if ($rawIdentity->idt_fon_code) {
+                $posteLabel = DB::connection('oracle')
+                    ->table('GRH_OCT.FONCTION')
+                    ->where('FON_CODE', $rawIdentity->idt_fon_code)
+                    ->value('FON_DSG');
+            }
 
-    $identity = [
-        'IDT_MATAG' => $rawIdentity->idt_matag ?? '',
-        'NOM'       => $rawIdentity->idt_nomag ?? '',
-        'PRENOM'    => $rawIdentity->idt_prnag ?? '',
-        'POSTE'     => $posteLabel ?? '',
-        'SERVICE'   => $rawIdentity->idt_affect_geo ?? '',
-        'BANQUE'    => $rawIdentity->idt_bnk ?? '',
-        'RIB'       => $rawIdentity->rib ?? '',
-    ];
-}
+            // Fetch BANQUE label
+            $bankLabel = null;
+            if ($rawIdentity->idt_bnk) {
+                $bankLabel = DB::connection('oracle')
+                    ->table('GRH_OCT.BANQUE')
+                    ->where('BNQ_CODE', $rawIdentity->idt_bnk)
+                    ->value('BNQ_DSG');
+            }
 
+            $identity = [
+                'IDT_MATAG' => $rawIdentity->idt_matag ?? '',
+                'NOM'       => $rawIdentity->idt_nomag ?? '',
+                'PRENOM'    => $rawIdentity->idt_prnag ?? '',
+                'POSTE'     => $posteLabel ?? '',
+                'SERVICE'   => $rawIdentity->idt_affect_geo ?? '',
+                'BANQUE'    => $bankLabel ?? '',
+                'RIB'       => $rawIdentity->rib ?? '',
+            ];
+        }
+
+        Log::debug('Mapped identity:', [
+            'identity' => $identity
+        ]);
 
         // Fetch gains and retenues
         $records = DB::connection('oracle')
