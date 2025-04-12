@@ -13,20 +13,34 @@ class FichePaieQuery
         $annee = $args['annee'];
         $mois = $args['mois'];
 
-  // Full corrected fetch
-  $identity = IdTagent::select(
-    'IDT_MATAG',
-    'IDT_NOMAG',
-    'IDT_PRNAG',
-    'IDT_FON_CODE',
-    'IDT_AFFECT_GEO',
-    'IDT_BNK',
-    'RIB'
-)
-->where('IDT_MATAG', $idt_matag)
-->first();
+        // Fetch identity from IDTAGENT model
+        $rawIdentity = IdTagent::select(
+            'IDT_MATAG',
+            'IDT_NOMAG',
+            'IDT_PRNAG',
+            'IDT_FON_CODE',
+            'IDT_AFFECT_GEO',
+            'IDT_BNK',
+            'RIB'
+        )
+        ->where('IDT_MATAG', $idt_matag)
+        ->first();
 
-        // Fetch gains and retenues
+        // Map to match GraphQL FicheIdentite type
+        $identity = null;
+        if ($rawIdentity) {
+            $identity = [
+                'IDT_MATAG' => $rawIdentity->IDT_MATAG ?? '',
+                'NOM'       => $rawIdentity->IDT_NOMAG ?? '',
+                'PRENOM'    => $rawIdentity->IDT_PRNAG ?? '',
+                'POSTE'     => $rawIdentity->IDT_FON_CODE ?? '',
+                'SERVICE'   => $rawIdentity->IDT_AFFECT_GEO ?? '',
+                'BANQUE'    => $rawIdentity->IDT_BNK ?? '',
+                'RIB'       => $rawIdentity->RIB ?? '',
+            ];
+        }
+
+        // Fetch gains and retenues from MVTPAIE + INDEM
         $records = DB::connection('oracle')
             ->table('GRH_OCT.MVTPAIE as mvt')
             ->join('GRH_OCT.INDEM as ind', 'mvt.IND_CODE', '=', 'ind.IND_CODE')
@@ -43,11 +57,9 @@ class FichePaieQuery
             ->whereNotNull('mvt.MVP_MNT')
             ->get();
 
-        // Split into gains and retenues
         $gains = $records->filter(fn($item) => $item->sens == 1 || $item->sens == 2)->values();
         $retenues = $records->filter(fn($item) => $item->sens == -1)->values();
 
-        // Calculate totals
         $salaireBrut = $gains->sum('mvp_mnt');
         $totalRetenues = $retenues->sum('mvp_mnt');
         $netAPayer = $salaireBrut - $totalRetenues;
@@ -57,7 +69,6 @@ class FichePaieQuery
             'gains' => $gains,
             'retenues' => $retenues,
             'salaire_brut' => round($salaireBrut, 3),
-            'total_retenues' => round($totalRetenues, 3),
             'net_a_payer' => round($netAPayer, 3),
         ];
     }
