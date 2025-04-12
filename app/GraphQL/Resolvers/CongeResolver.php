@@ -8,13 +8,14 @@ use App\Models\User;
 class CongeResolver {
     public function resolveConges($root, array $args) {
         $conges = Conge::all();
-
+    
         // Add the full URL for the certificat field
         return $conges->map(function ($conge) {
             $conge->certificat_url = asset('storage/' . $conge->certificat);
             return $conge;
         });
     }
+    
 
     public function resolveCongesByMatricule($root, array $args)
     {
