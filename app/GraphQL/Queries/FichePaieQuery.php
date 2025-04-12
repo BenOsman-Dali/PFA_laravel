@@ -102,7 +102,8 @@ class FichePaieQuery
 
         // CAPITAL DECÈS
         $capitalDeces = DB::connection('oracle')
-            ->table('GRH_OCT.DET_PRIME')
+    ->table('GSTK.DET_PRIME')
+
             ->select('LIBELLE', 'CAPITAL', 'TAUX_A', 'MNT_PRIME')
             ->where(function ($query) {
                 $query->where('LIBELLE', 'like', '%CAPITAL%')
