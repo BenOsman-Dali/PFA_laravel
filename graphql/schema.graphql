@@ -83,9 +83,9 @@ type FicheIdentite {
   BANQUE: String
   RIB: String
   CATEGORIE: String
-  ECHELON: String
   CLASSE: String
 }
+
 
 
 type RetenueSociale {

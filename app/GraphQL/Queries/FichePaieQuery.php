@@ -26,9 +26,9 @@ class FichePaieQuery
             'IDT_BNK', 
             'RIB',
             'IDT_CATEGORIE', 
-            'IDT_ECH', 
-            'IDT_CLASSEP'
+            'IDT_CLASSEP' 
         )->where('IDT_MATAG', (int) $idt_matag)->first();
+        
         
 
         $posteLabel = $rawIdentity?->idt_fon_code ? DB::connection('oracle')->table('GRH_OCT.FONCTION')
@@ -46,7 +46,6 @@ class FichePaieQuery
                 'BANQUE'    => $bankLabel,
                 'RIB'       => $rawIdentity->rib,
                 'CATEGORIE' => $rawIdentity->idt_categorie,
-                'ECHELON'   => $rawIdentity->idt_ech,
                 'CLASSE'    => $rawIdentity->idt_classep,
             ] : null;
             
