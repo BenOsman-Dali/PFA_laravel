@@ -21,5 +21,6 @@ class Conge extends Model
         'etatchef',
         'etatrh',
         'typeconge',
+        'certificat',
     ];
 }

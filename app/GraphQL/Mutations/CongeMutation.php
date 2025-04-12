@@ -3,26 +3,56 @@
 namespace App\GraphQL\Mutations;
 
 use App\Models\Conge;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\Request;
 
 class CongeMutation {
-    public function create($root, array $args) {
-        return Conge::create([
-            'nom' => $args['nom'],
-            'prenom' => $args['prenom'],
-            'matricule' => $args['matricule'],
-            'datedebut' => $args['datedebut'],
-            'datefin' => $args['datefin'],
-            'duree' => $args['duree'],
-            'etatchef' => $args['etatchef'],
-            'etatrh' => $args['etatrh'],
-            'typeconge' => $args['typeconge'], // newly added
-        ]);
+
+    // Create method to handle the file upload and saving it in 'public/certificats'
+    public function create($root, array $args)
+    {
+        // Check if the file exists in the request
+        if (isset($args['certificat'])) {
+            $file = $args['certificat'];  // Get the file from GraphQL mutation
+
+            // Generate a unique file name and store the file
+            $fileName = time().'_'.$file->getClientOriginalName();
+            $filePath = $file->move(public_path('certificats'), $fileName);  // Store file in the 'public/certificats' folder
+
+            // Create the Conge record with the file path
+            return Conge::create([
+                'nom' => $args['nom'],
+                'prenom' => $args['prenom'],
+                'matricule' => $args['matricule'],
+                'datedebut' => $args['datedebut'],
+                'datefin' => $args['datefin'],
+                'duree' => $args['duree'],
+                'etatchef' => $args['etatchef'],
+                'etatrh' => $args['etatrh'],
+                'typeconge' => $args['typeconge'],
+                'certificat' => 'certificats/'.$fileName,  // Save file path relative to 'public'
+            ]);
+        }
+
+        return null;  // If no file is provided
     }
 
+    // Update method to handle updating the file if provided
     public function update($root, array $args)
     {
         $conge = Conge::findOrFail($args['id']);
 
+        // Handle file upload if provided
+        if (isset($args['certificat'])) {
+            $file = $args['certificat'];
+            $fileName = time().'_'.$file->getClientOriginalName();
+            $filePath = $file->move(public_path('certificats'), $fileName);  // Store the file in the 'public/certificats' folder
+
+            // Update the file path in the database
+            $conge->certificat = 'certificats/'.$fileName;  // Save file path relative to 'public'
+        }
+
+        // Update other fields
         if (isset($args['nom'])) {
             $conge->nom = $args['nom'];
         }
@@ -44,7 +74,7 @@ class CongeMutation {
         if (isset($args['etatrh'])) {
             $conge->etatrh = $args['etatrh'];
         }
-        if (isset($args['typeconge'])) { // newly added
+        if (isset($args['typeconge'])) {
             $conge->typeconge = $args['typeconge'];
         }
 

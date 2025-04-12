@@ -177,10 +177,11 @@ createConge(
     duree: Float! @rules(apply: ["required"]), 
     etatchef: String! @rules(apply: ["required"]),
     etatrh: String! @rules(apply: ["required"]),
-    typeconge: Int! @rules(apply: ["required", "in:0,1"])
-  ): Conge @field(resolver: "App\\GraphQL\\Mutations\\CongeMutation@create")
+    typeconge: Int! @rules(apply: ["required", "in:0,1"]),
+    certificat: String # 👈 optional
+): Conge @field(resolver: "App\\GraphQL\\Mutations\\CongeMutation@create")
 
-    updateConge(
+updateConge(
     id: Int! @rules(apply: ["required", "exists:conges,id"]),
     nom: String @rules(apply: ["string"]),
     prenom: String @rules(apply: ["string"]),
@@ -189,8 +190,10 @@ createConge(
     duree: Int @rules(apply: ["integer"]),
     etatchef: String @rules(apply: ["string"]),
     etatrh: String @rules(apply: ["string"]),
-    typeconge: Int @rules(apply: ["in:0,1"])
-  ): Conge @field(resolver: "App\\GraphQL\\Mutations\\CongeMutation@update")
+    typeconge: Int @rules(apply: ["in:0,1"]),
+    certificat: String # 👈 optional
+): Conge @field(resolver: "App\\GraphQL\\Mutations\\CongeMutation@update")
+
 
 updateCongeByChef(
   id: Int!
@@ -225,5 +228,6 @@ type Conge {
     duree: Float!
     etatchef: String!
     etatrh: String!
-    typeconge: Int! 
+    typeconge: Int!
+    certificat: String 
 }
