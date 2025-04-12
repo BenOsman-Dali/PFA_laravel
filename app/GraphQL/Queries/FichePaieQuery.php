@@ -2,8 +2,9 @@
 
 namespace App\GraphQL\Queries;
 
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log; // at the top
 use App\Models\IdTagent;
+use Illuminate\Support\Facades\DB;
 
 class FichePaieQuery
 {
@@ -13,21 +14,29 @@ class FichePaieQuery
         $annee = $args['annee'];
         $mois = $args['mois'];
 
-        // Fetch identity from IDTAGENT model
-        $rawIdentity = IdTagent::select(
-            'IDT_MATAG',
-            'IDT_NOMAG',
-            'IDT_PRNAG',
-            'IDT_FON_CODE',
-            'IDT_AFFECT_GEO',
-            'IDT_BNK',
-            'RIB'
-        )
-        ->where('IDT_MATAG', (int) $idt_matag) // Force as integer to match Oracle database
-        ->first();
-    
+        Log::debug('Received arguments:', [
+            'idt_matag' => $idt_matag,
+            'annee' => $annee,
+            'mois' => $mois
+        ]);
 
-        // Map to match GraphQL FicheIdentite type
+        // Fetch identity
+        $rawIdentity = IdTagent::select(
+                'IDT_MATAG',
+                'IDT_NOMAG',
+                'IDT_PRNAG',
+                'IDT_FON_CODE',
+                'IDT_AFFECT_GEO',
+                'IDT_BNK',
+                'RIB'
+            )
+            ->where('IDT_MATAG', (int) $idt_matag)
+            ->first();
+
+        Log::debug('Fetched raw identity:', [
+            'rawIdentity' => $rawIdentity
+        ]);
+
         $identity = null;
         if ($rawIdentity) {
             $identity = [
@@ -41,7 +50,11 @@ class FichePaieQuery
             ];
         }
 
-        // Fetch gains and retenues from MVTPAIE + INDEM
+        Log::debug('Mapped identity:', [
+            'identity' => $identity
+        ]);
+
+        // Fetch gains and retenues
         $records = DB::connection('oracle')
             ->table('GRH_OCT.MVTPAIE as mvt')
             ->join('GRH_OCT.INDEM as ind', 'mvt.IND_CODE', '=', 'ind.IND_CODE')
@@ -57,6 +70,10 @@ class FichePaieQuery
             ->where('mvt.MOIS_P', $mois)
             ->whereNotNull('mvt.MVP_MNT')
             ->get();
+
+        Log::debug('Fetched records:', [
+            'records' => $records
+        ]);
 
         $gains = $records->filter(fn($item) => $item->sens == 1 || $item->sens == 2)->values();
         $retenues = $records->filter(fn($item) => $item->sens == -1)->values();
