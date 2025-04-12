@@ -91,8 +91,9 @@ class FichePaieQuery
 
         // RETENUES SOCIALES
         $retenuesSociales = DB::connection('oracle')
-            ->table('GRH_OCT.RETPAT as p')
-            ->join('RETENUE as r', 'p.RET_CODE', '=', 'r.RET_CODE')
+        ->table('GSTK.RETPAT as p')
+        ->join('GSTK.RETENUE as r', 'p.RET_CODE', '=', 'r.RET_CODE')
+    
             ->select('p.RET_CODE', 'r.RET_DSGAR as libelle_ar', 'p.RTP_MNT as montant')
             ->where('p.RTP_ANNEE', $annee)
             ->where('p.RTP_MOIS', $mois)
