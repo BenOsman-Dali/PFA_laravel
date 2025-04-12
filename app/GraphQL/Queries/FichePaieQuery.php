@@ -40,7 +40,7 @@ class FichePaieQuery
             'CLASSE'    => $rawIdentity->idt_classep,
         ] : null;
 
-        // Fetch Movements (Gains and Retenues)
+        // Fetch Gains and Retenues
         $records = DB::connection('oracle')
             ->table('GRH_OCT.MVTPAIE as m')
             ->join('GRH_OCT.INDEM as i', 'm.IND_CODE', '=', 'i.IND_CODE')
@@ -71,6 +71,16 @@ class FichePaieQuery
             ->where('MOIS', $mois)
             ->first();
 
+        // Fetch Capital Décès
+        $capitalDeces = DB::connection('oracle')
+            ->table('GSTK.DET_PRIME')
+            ->select('LIBELLE', 'CAPITAL', 'TAUX_A', 'MNT_PRIME')
+            ->where(function ($query) {
+                $query->where('LIBELLE', 'like', '%CAPITAL%')
+                      ->orWhere('LIBELLE', 'like', '%DÉCÈS%');
+            })
+            ->get();
+
         // Calculate Totals
         $salaireBrut = $gains->sum('mvp_mnt');
         $totalRetenues = $retenues->sum('mvp_mnt');
@@ -88,8 +98,8 @@ class FichePaieQuery
             'net_a_payer' => round($netAPayer, 3),
             'cum_imposable' => round($paieMois?->cum_imposable ?? 0, 3),
             'cum_irpp' => round($paieMois?->cum_irpp ?? 0, 3),
-            'retenues_sociales' => [],
-            'capital_deces' => [],
+            'retenues_sociales' => [], // Will stay empty unless you add RETPAT data later
+            'capital_deces' => $capitalDeces,
         ];
     }
 }
