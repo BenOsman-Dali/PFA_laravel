@@ -11,14 +11,15 @@ class CongeMutation {
     // Create method to handle the file upload and saving it in 'public/certificats'
     public function create($root, array $args)
     {
-        // Check if the file is provided, if it's not provided, set it to null
-        $filePath = null;
-        if (isset($args['certificat']) && $args['certificat']) {
-            $file = $args['certificat'];  // Get the file from the mutation
+        $filePath = null;  // Initialize the filePath as null
     
+        // Check if the file is provided, if it's not provided, set it to null
+        if (isset($args['certificat']) && $args['certificat']) {
+            $file = $args['certificat'];  // Get the file from GraphQL mutation
+            
             // Generate a unique file name and store the file
-            $fileName = time().'_'.$file->getClientOriginalName();
-            $filePath = $file->move(public_path('certificats'), $fileName);  // Store file in 'public/certificats' folder
+            $fileName = time() . '_' . $file->getClientOriginalName();
+            $filePath = $file->move(public_path('certificats'), $fileName);  // Store the file
         }
     
         // Now create the new Conge record and save it
@@ -32,12 +33,13 @@ class CongeMutation {
             'etatchef' => $args['etatchef'],
             'etatrh' => $args['etatrh'],
             'typeconge' => $args['typeconge'],
-            'certificat' => $filePath ? 'certificats/'.$fileName : null,  // Save file path or null
+            // Save the file path or null (if no file uploaded)
+            'certificat' => $filePath ? 'certificats/' . $fileName : null,  // Save file path or null
         ]);
     
-        // Return the created conge
         return $conge;
     }
+    
     
 
     // Update method to handle updating the file if provided
