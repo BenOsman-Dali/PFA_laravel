@@ -61,8 +61,12 @@ type FichePaieItem {
 
 type FichePaieGrouped {
   identity: FicheIdentite
-  gains: [FichePaieItem!]!
-  retenues: [FichePaieItem!]!
+  gains_fixe: [FichePaieItem!]!
+  gains_variable: [FichePaieItem!]!
+  retenues_fixe: [FichePaieItem!]!
+  retenues_variable: [FichePaieItem!]!
+  salaire_de_base: FichePaieItem
+  prc: FichePaieItem
   salaire_brut: Float!
   net_a_payer: Float!
   cum_imposable: Float
@@ -70,6 +74,7 @@ type FichePaieGrouped {
   retenues_sociales: [RetenueSociale!]!
   capital_deces: [CapitalDeces!]!
 }
+
 type RetenueSociale {
   RET_CODE: Int
   libelle_ar: String
