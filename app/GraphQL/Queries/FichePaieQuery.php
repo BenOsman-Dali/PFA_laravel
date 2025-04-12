@@ -8,7 +8,11 @@ class FichePaieQuery
 {
     public function resolve($root, array $args)
     {
-        // ✅ Fetch identity details
+        $idt_matag = $args['idt_matag'];
+        $annee = $args['annee'];
+        $mois = $args['mois'];
+
+        // Fetch identity
         $identity = DB::connection('oracle')
             ->table('GRH_OCT.AGENT')
             ->select(
@@ -20,10 +24,10 @@ class FichePaieQuery
                 'BANQUE',
                 'RIB'
             )
-            ->where('IDT_MATAG', $args['idt_matag'])
+            ->where('IDT_MATAG', $idt_matag)
             ->first();
 
-        // ✅ Fetch movement (gain/retenue) details
+        // Fetch gains and retenues
         $records = DB::connection('oracle')
             ->table('GRH_OCT.MVTPAIE as mvt')
             ->join('GRH_OCT.INDEM as ind', 'mvt.IND_CODE', '=', 'ind.IND_CODE')
@@ -34,26 +38,27 @@ class FichePaieQuery
                 'mvt.SENS as sens',
                 'mvt.TP_PAIE as tp_paie'
             )
-            ->where('mvt.IDT_MATAG', $args['idt_matag'])
-            ->where('mvt.ANN_AN', $args['annee'])
-            ->where('mvt.MOIS_P', $args['mois'])
+            ->where('mvt.IDT_MATAG', $idt_matag)
+            ->where('mvt.ANN_AN', $annee)
+            ->where('mvt.MOIS_P', $mois)
             ->whereNotNull('mvt.MVP_MNT')
             ->get();
 
-        // ✅ Split into gains/retenues
-        $gains = $records->filter(fn($item) => $item->sens == 1 || $item->sens == 2);
-        $retenues = $records->filter(fn($item) => $item->sens == -1);
+        // Split into gains and retenues
+        $gains = $records->filter(fn($item) => $item->sens == 1 || $item->sens == 2)->values();
+        $retenues = $records->filter(fn($item) => $item->sens == -1)->values();
 
-        // ✅ Calculate total amounts
+        // Calculate totals
         $salaireBrut = $gains->sum('mvp_mnt');
         $totalRetenues = $retenues->sum('mvp_mnt');
         $netAPayer = $salaireBrut - $totalRetenues;
 
         return [
             'identity' => $identity,
-            'gains' => $gains->values(),
-            'retenues' => $retenues->values(),
+            'gains' => $gains,
+            'retenues' => $retenues,
             'salaire_brut' => round($salaireBrut, 3),
+            'total_retenues' => round($totalRetenues, 3),
             'net_a_payer' => round($netAPayer, 3),
         ];
     }
