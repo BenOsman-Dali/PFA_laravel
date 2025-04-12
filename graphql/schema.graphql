@@ -40,6 +40,16 @@ type TestMvtPaieItem {
   mvp_mnt: Float
   num_paie: Int
 }
+type FicheIdentite {
+  IDT_MATAG: String
+  NOM: String
+  PRENOM: String
+  POSTE: String
+  SERVICE: String
+  BANQUE: String
+  RIB: String
+}
+
 
 type FichePaieItem {
   ind_code: Int
@@ -50,11 +60,13 @@ type FichePaieItem {
 }
 
 type FichePaieGrouped {
+  identity: FicheIdentite
   gains: [FichePaieItem!]!
   retenues: [FichePaieItem!]!
   salaire_brut: Float!
   net_a_payer: Float!
 }
+
 
 
 "Account of a person who utilizes this application."
