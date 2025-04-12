@@ -12,20 +12,21 @@ class FichePaieQuery
         $annee = $args['annee'];
         $mois = $args['mois'];
 
-        // Fetch identity
-        $identity = DB::connection('oracle')
-            ->table('GRH_OCT.AGENT')
-            ->select(
-                'IDT_MATAG',
-                'NOM',
-                'PRENOM',
-                'POSTE',
-                'SERVICE',
-                'BANQUE',
-                'RIB'
-            )
-            ->where('IDT_MATAG', $idt_matag)
-            ->first();
+  // ✅ Corrected Fetch Identity
+$identity = DB::connection('oracle')
+->table('GRH_OCT.IDTAGENT')
+->select(
+    'IDT_MATAG',
+    'IDT_NOMAG as NOM',    // Column aliasing
+    'IDT_PRNAG as PRENOM',
+    'IDT_FON_CODE as POSTE',    // You have FONCTION code, no direct POSTE
+    'IDT_AFFECT_GEO as SERVICE', // Probably affectation field
+    'RIB',  // Check if RIB exists exactly like this
+    'IDT_BNK as BANQUE'   // Bank code
+)
+->where('IDT_MATAG', $idt_matag)
+->first();
+
 
         // Fetch gains and retenues
         $records = DB::connection('oracle')
