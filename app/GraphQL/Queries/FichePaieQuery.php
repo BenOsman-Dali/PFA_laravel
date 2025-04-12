@@ -2,9 +2,9 @@
 
 namespace App\GraphQL\Queries;
 
-use Illuminate\Support\Facades\Log;
-use App\Models\IdTagent;
 use Illuminate\Support\Facades\DB;
+use App\Models\IdTagent;
+use Illuminate\Support\Facades\Log;
 
 class FichePaieQuery
 {
@@ -40,21 +40,21 @@ class FichePaieQuery
             'CLASSE'    => $rawIdentity->idt_classep,
         ] : null;
 
-        // Fetch Movements
+        // Fetch Movements (Gains and Retenues)
         $records = DB::connection('oracle')
-            ->table('GRH_OCT.MVTPAIE as mvt')
-            ->leftJoin('GRH_OCT.INDEM as ind', 'mvt.IND_CODE', '=', 'ind.IND_CODE')
+            ->table('GRH_OCT.MVTPAIE as m')
+            ->join('GRH_OCT.INDEM as i', 'm.IND_CODE', '=', 'i.IND_CODE')
             ->select(
-                'mvt.IND_CODE as ind_code',
-                'ind.IND_DSG as ind_dsg',
-                'mvt.MVP_MNT as mvp_mnt',
-                'mvt.SENS as sens',
-                'mvt.TP_PAIE as tp_paie'
+                'm.IND_CODE as ind_code',
+                'i.IND_DSG as ind_dsg',
+                'm.MVP_MNT as mvp_mnt',
+                'm.SENS as sens',
+                'm.TP_PAIE as tp_paie'
             )
-            ->where('mvt.IDT_MATAG', $idt_matag)
-            ->where('mvt.ANN_AN', $annee)
-            ->where('mvt.MOIS_P', $mois)
-            ->whereNotNull('mvt.MVP_MNT')
+            ->where('m.IDT_MATAG', $idt_matag)
+            ->where('m.ANN_AN', $annee)
+            ->where('m.MOIS_P', $mois)
+            ->whereNotNull('m.MVP_MNT')
             ->get();
 
         $gains = $records->filter(fn($r) => $r->sens == 1 || $r->sens == 2)->values();
@@ -63,7 +63,7 @@ class FichePaieQuery
         $salaireDeBase = $gains->firstWhere('ind_dsg', 'like', '%Salaire de Base%');
         $prc = $gains->firstWhere('ind_dsg', 'like', '%P.R.C%');
 
-        // Cumul Data
+        // Fetch Cumul Data
         $paieMois = DB::connection('oracle')->table('GRH_OCT.PAIE_MOIS')
             ->select('CUM_IMPOSABLE', 'CUM_IRPP')
             ->where('IDT_MATAG', $idt_matag)
@@ -71,21 +71,9 @@ class FichePaieQuery
             ->where('MOIS', $mois)
             ->first();
 
-        // No Retenues sociales
-        $retenuesSociales = [];
-
-        // Capital Décès
-        $capitalDeces = DB::connection('oracle')
-            ->table('GSTK.DET_PRIME')
-            ->select('LIBELLE', 'CAPITAL', 'TAUX_A', 'MNT_PRIME')
-            ->where(function ($query) {
-                $query->where('LIBELLE', 'like', '%CAPITAL%')
-                      ->orWhere('LIBELLE', 'like', '%DÉCÈS%');
-            })
-            ->get();
-
+        // Calculate Totals
         $salaireBrut = $gains->sum('mvp_mnt');
-        $totalRetenues = $retenues->sum('mvp_mnt') + collect($retenuesSociales)->sum('montant') + $capitalDeces->sum('MNT_PRIME');
+        $totalRetenues = $retenues->sum('mvp_mnt');
         $netAPayer = $salaireBrut - $totalRetenues;
 
         return [
@@ -101,7 +89,7 @@ class FichePaieQuery
             'cum_imposable' => round($paieMois?->cum_imposable ?? 0, 3),
             'cum_irpp' => round($paieMois?->cum_irpp ?? 0, 3),
             'retenues_sociales' => [],
-            'capital_deces' => $capitalDeces,
+            'capital_deces' => [],
         ];
     }
 }
