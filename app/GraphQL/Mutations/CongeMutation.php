@@ -11,31 +11,34 @@ class CongeMutation {
     // Create method to handle the file upload and saving it in 'public/certificats'
     public function create($root, array $args)
     {
-        // Check if the file exists in the request
-        if (isset($args['certificat'])) {
-            $file = $args['certificat'];  // Get the file from GraphQL mutation
-
+        // Check if the file is provided, if it's not provided, set it to null
+        $filePath = null;
+        if (isset($args['certificat']) && $args['certificat']) {
+            $file = $args['certificat'];  // Get the file from the mutation
+    
             // Generate a unique file name and store the file
             $fileName = time().'_'.$file->getClientOriginalName();
-            $filePath = $file->move(public_path('certificats'), $fileName);  // Store file in the 'public/certificats' folder
-
-            // Create the Conge record with the file path
-            return Conge::create([
-                'nom' => $args['nom'],
-                'prenom' => $args['prenom'],
-                'matricule' => $args['matricule'],
-                'datedebut' => $args['datedebut'],
-                'datefin' => $args['datefin'],
-                'duree' => $args['duree'],
-                'etatchef' => $args['etatchef'],
-                'etatrh' => $args['etatrh'],
-                'typeconge' => $args['typeconge'],
-                'certificat' => 'certificats/'.$fileName,  // Save file path relative to 'public'
-            ]);
+            $filePath = $file->move(public_path('certificats'), $fileName);  // Store file in 'public/certificats' folder
         }
-
-        return null;  // If no file is provided
+    
+        // Now create the new Conge record and save it
+        $conge = Conge::create([
+            'nom' => $args['nom'],
+            'prenom' => $args['prenom'],
+            'matricule' => $args['matricule'],
+            'datedebut' => $args['datedebut'],
+            'datefin' => $args['datefin'],
+            'duree' => $args['duree'],
+            'etatchef' => $args['etatchef'],
+            'etatrh' => $args['etatrh'],
+            'typeconge' => $args['typeconge'],
+            'certificat' => $filePath ? 'certificats/'.$fileName : null,  // Save file path or null
+        ]);
+    
+        // Return the created conge
+        return $conge;
     }
+    
 
     // Update method to handle updating the file if provided
     public function update($root, array $args)
