@@ -3,7 +3,6 @@
 namespace App\GraphQL\Queries;
 
 use Illuminate\Support\Facades\Log;
-use App\Models\IdTagent;
 use Illuminate\Support\Facades\DB;
 
 class FichePaieQuery
@@ -16,38 +15,38 @@ class FichePaieQuery
 
         Log::debug('Received arguments:', compact('idt_matag', 'annee', 'mois'));
 
-        // Fetch Identity
-        $rawIdentity = IdTagent::select(
-            'IDT_MATAG',
-            'IDT_NOMAG',
-            'IDT_PRNAG',
-            'IDT_FON_CODE',
-            'IDT_AFFECT_GEO',
-            'IDT_BNK',
-            'RIB',
-            'IDT_CATEGORIE',
-            'IDT_CLASSEP'
-        )->where('IDT_MATAG', (int) $idt_matag)->first();
+        // Fetch Identity from IMPRESSION_PAIE_MOIS
+        $rawIdentity = DB::connection('oracle')
+            ->table('GRH_OCT.IMPRESSION_PAIE_MOIS')
+            ->where('IDT_MATAG', $idt_matag)
+            ->where('ANNEE', $annee)
+            ->where('MOIS', $mois)
+            ->first();
 
-        $posteLabel = $rawIdentity?->idt_fon_code ? DB::connection('oracle')->table('GRH_OCT.FONCTION')
-            ->where('FON_CODE', $rawIdentity->idt_fon_code)->value('FON_DSG') : null;
+        if (!$rawIdentity) {
+            return null; // Return null if no data found
+        }
 
-        $bankLabel = $rawIdentity?->idt_bnk ? DB::connection('oracle')->table('GRH_OCT.BANQUE')
-            ->where('BNQ_CODE', $rawIdentity->idt_bnk)->value('BNQ_DSG') : null;
-
-        $identity = $rawIdentity ? [
-            'IDT_MATAG' => $rawIdentity->idt_matag,
+        $identity = [
+            'IDT_MATAG' => (string) $rawIdentity->idt_matag,
             'NOM'       => $rawIdentity->idt_nomag,
             'PRENOM'    => $rawIdentity->idt_prnag,
-            'POSTE'     => $posteLabel,
+            'POSTE'     => null, // Not available directly, optional: you can lookup Poste later
             'SERVICE'   => $rawIdentity->idt_affect_geo,
-            'BANQUE'    => $bankLabel,
+            'BANQUE'    => null, // Same if you want to fetch banque name from another table
             'RIB'       => $rawIdentity->rib,
             'CATEGORIE' => (string) $rawIdentity->idt_categorie,
             'CLASSE'    => $rawIdentity->idt_classep,
-        ] : null;
+        ];
 
-        // Fetch Gains and Retenues (MVTPAIE)
+        // Fetch Financial Data from RECAPAIE
+        $recap = DB::connection('oracle')
+            ->table('GRH_OCT.RECAPAIE')
+            ->where('IDT_MATAG', $idt_matag)
+            ->where('ANN_AN', $annee)
+            ->first();
+
+        // Fetch gains & retenues from MVTPAIE
         $records = DB::connection('oracle')
             ->table('GRH_OCT.MVTPAIE as mvt')
             ->join('GRH_OCT.INDEM as ind', 'mvt.IND_CODE', '=', 'ind.IND_CODE')
@@ -67,19 +66,10 @@ class FichePaieQuery
         $gains = $records->filter(fn($r) => $r->sens == 1 || $r->sens == 2)->values();
         $retenues = $records->filter(fn($r) => $r->sens == -1)->values();
 
-        // Special Matching Salaire de Base & PRC
         $salaireDeBase = $gains->firstWhere('ind_dsg', 'like', '%Salaire de Base%');
         $prc = $gains->firstWhere('ind_dsg', 'like', '%P.R.C%');
 
-        // CUMULS
-        $paieMois = DB::connection('oracle')->table('GRH_OCT.PAIE_MOIS')
-            ->select('CUM_IMPOSABLE', 'CUM_IRPP')
-            ->where('IDT_MATAG', $idt_matag)
-            ->where('ANNEE', $annee)
-            ->where('MOIS', $mois)
-            ->first();
-
-        // RETENUES SOCIALES (correct schema GSTK)
+        // RETENUES SOCIALES from GSTK
         $retenuesSociales = DB::connection('oracle')
             ->table('GSTK.RETPAT as p')
             ->join('GSTK.RETENUE as r', 'p.RET_CODE', '=', 'r.RET_CODE')
@@ -89,7 +79,7 @@ class FichePaieQuery
             ->where('p.CLI_CNRPS', $idt_matag)
             ->get();
 
-        // CAPITAL DECÈS (correct schema GSTK)
+        // CAPITAL DECÈS from GSTK
         $capitalDeces = DB::connection('oracle')
             ->table('GSTK.DET_PRIME')
             ->select('LIBELLE', 'CAPITAL', 'TAUX_A', 'MNT_PRIME')
@@ -99,11 +89,6 @@ class FichePaieQuery
             })
             ->get();
 
-        // Final sums
-        $salaireBrut = $gains->sum('mvp_mnt');
-        $totalRetenues = $retenues->sum('mvp_mnt') + $retenuesSociales->sum('montant') + $capitalDeces->sum('MNT_PRIME');
-        $netAPayer = $salaireBrut - $totalRetenues;
-
         return [
             'identity' => $identity,
             'gains_fixe' => $gains->filter(fn($r) => $r->tp_paie == 1)->values(),
@@ -112,10 +97,10 @@ class FichePaieQuery
             'retenues_variable' => $retenues->filter(fn($r) => $r->tp_paie != 1)->values(),
             'salaire_de_base' => $salaireDeBase,
             'prc' => $prc,
-            'salaire_brut' => round($salaireBrut, 3),
-            'net_a_payer' => round($netAPayer, 3),
-            'cum_imposable' => round($paieMois?->cum_imposable ?? 0, 3),
-            'cum_irpp' => round($paieMois?->cum_irpp ?? 0, 3),
+            'salaire_brut' => (float) ($recap->mrp_salbr ?? 0),
+            'net_a_payer' => (float) ($recap->mrp_saln ?? 0),
+            'cum_imposable' => (float) ($recap->cum_imposable ?? 0),
+            'cum_irpp' => (float) ($recap->cum_impot ?? 0),
             'retenues_sociales' => $retenuesSociales,
             'capital_deces' => $capitalDeces,
         ];
