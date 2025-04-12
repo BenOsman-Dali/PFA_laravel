@@ -65,7 +65,10 @@ type FichePaieGrouped {
   retenues: [FichePaieItem!]!
   salaire_brut: Float!
   net_a_payer: Float!
+  cum_imposable: Float
+  cum_irpp: Float
 }
+
 
 
 
