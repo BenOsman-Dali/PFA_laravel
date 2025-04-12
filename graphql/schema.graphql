@@ -223,11 +223,13 @@ type Conge {
     id: Int!
     nom: String!
     prenom: String!
+    matricule: String!  # Add matricule field
     datedebut: DateTime!
     datefin: DateTime!
     duree: Float!
     etatchef: String!
     etatrh: String!
     typeconge: Int!
-    certificat: String 
+    certificat: String
+    certificat_url: String # Added for file path
 }

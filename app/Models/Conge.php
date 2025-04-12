@@ -14,7 +14,7 @@ class Conge extends Model
     protected $fillable = [
         'nom',
         'prenom',
-        'matricule',
+        'matricule',  // Make sure this is included in fillable
         'datedebut',
         'datefin',
         'duree',
@@ -23,4 +23,5 @@ class Conge extends Model
         'typeconge',
         'certificat',
     ];
+    
 }
