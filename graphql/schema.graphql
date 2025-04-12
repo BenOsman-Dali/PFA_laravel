@@ -74,6 +74,19 @@ type FichePaieGrouped {
   retenues_sociales: [RetenueSociale!]!
   capital_deces: [CapitalDeces!]!
 }
+type FicheIdentite {
+  IDT_MATAG: String
+  NOM: String
+  PRENOM: String
+  POSTE: String
+  SERVICE: String
+  BANQUE: String
+  RIB: String
+  CATEGORIE: String
+  ECHELON: String
+  CLASSE: String
+  NB_ENFANT: Int
+}
 
 type RetenueSociale {
   RET_CODE: Int
