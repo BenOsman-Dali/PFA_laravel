@@ -69,10 +69,10 @@ class FichePaieQuery
             ->where('MOIS', $mois)
             ->first();
 
-        // RETENUES SOCIALES (RETPAT)
+        // RETENUES SOCIALES from RETPAT + GSTK.RETENUE
         $retenuesSociales = DB::connection('oracle')
             ->table('GRH_OCT.RETPAT as p')
-            ->join('GRH_OCT.RETENUE as r', 'p.RET_CODE', '=', 'r.RET_CODE')
+            ->join('GSTK.RETENUE as r', 'p.RET_CODE', '=', 'r.RET_CODE')
             ->select('p.RET_CODE', 'r.RET_DSGAR as libelle_ar', 'p.RTP_MNT as montant')
             ->where('p.RTP_ANNEE', $annee)
             ->where('p.RTP_MOIS', $mois)
@@ -83,8 +83,10 @@ class FichePaieQuery
         $capitalDeces = DB::connection('oracle')
             ->table('GRH_OCT.DET_PRIME')
             ->select('LIBELLE', 'CAPITAL', 'TAUX_A', 'MNT_PRIME')
-            ->where('LIBELLE', 'like', '%CAPITAL%')
-            ->orWhere('LIBELLE', 'like', '%DÉCÈS%')
+            ->where(function ($query) {
+                $query->where('LIBELLE', 'like', '%CAPITAL%')
+                      ->orWhere('LIBELLE', 'like', '%DÉCÈS%');
+            })
             ->get();
 
         return [
