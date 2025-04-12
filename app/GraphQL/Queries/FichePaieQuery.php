@@ -38,21 +38,26 @@ class FichePaieQuery
         ]);
 
         $identity = null;
-        if ($rawIdentity) {
-            $identity = [
-                'IDT_MATAG' => $rawIdentity->idt_matag ?? '',
-                'NOM'       => $rawIdentity->idt_nomag ?? '',
-                'PRENOM'    => $rawIdentity->idt_prnag ?? '',
-                'POSTE'     => $rawIdentity->idt_fon_code ?? '',
-                'SERVICE'   => $rawIdentity->idt_affect_geo ?? '',
-                'BANQUE'    => $rawIdentity->idt_bnk ?? '',
-                'RIB'       => $rawIdentity->rib ?? '',
-            ];
-        }
+if ($rawIdentity) {
+    $posteLabel = null;
+    if ($rawIdentity->idt_fon_code) {
+        $posteLabel = DB::connection('oracle')
+            ->table('GRH_OCT.FONCTION')
+            ->where('FON_CODE', $rawIdentity->idt_fon_code)
+            ->value('FON_DSG');
+    }
 
-        Log::debug('Mapped identity:', [
-            'identity' => $identity
-        ]);
+    $identity = [
+        'IDT_MATAG' => $rawIdentity->idt_matag ?? '',
+        'NOM'       => $rawIdentity->idt_nomag ?? '',
+        'PRENOM'    => $rawIdentity->idt_prnag ?? '',
+        'POSTE'     => $posteLabel ?? '',
+        'SERVICE'   => $rawIdentity->idt_affect_geo ?? '',
+        'BANQUE'    => $rawIdentity->idt_bnk ?? '',
+        'RIB'       => $rawIdentity->rib ?? '',
+    ];
+}
+
 
         // Fetch gains and retenues
         $records = DB::connection('oracle')
