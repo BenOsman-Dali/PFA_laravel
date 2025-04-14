@@ -4,7 +4,6 @@ namespace App\GraphQL\Queries;
 
 use Illuminate\Support\Facades\DB;
 use App\Models\IdTagent;
-use Illuminate\Support\Facades\Log;
 
 class FichePaieQuery
 {
@@ -14,34 +13,63 @@ class FichePaieQuery
         $annee = $args['annee'];
         $mois = $args['mois'];
 
-        Log::debug('Received arguments:', compact('idt_matag', 'annee', 'mois'));
-
         // Fetch Identity
         $rawIdentity = IdTagent::select(
             'IDT_MATAG', 'IDT_NOMAG', 'IDT_PRNAG', 'IDT_FON_CODE', 
-            'IDT_AFFECT_GEO', 'IDT_BNK', 'RIB', 'IDT_CATEGORIE', 'IDT_CLASSEP'
+            'IDT_POS_CODE', 'IDT_SPOS_CODE', 'IDT_BNK', 'RIB', 
+            'IDT_CATEGORIE', 'GRP_CATEG', 'IDT_CHO_CODE', 'IDT_DATE_CHO',
+            'IDT_DATE_CAT', 'IDT_DATE_POS', 'IDT_DATE_SPOS', 'IDT_CLASSEP',
+            'IDT_DATE_CLASSEP', 'IDT_SXAGE', 'IDT_MATAS', 'IDT_EMP_CODE'
         )->where('IDT_MATAG', (int) $idt_matag)->first();
 
-        $posteLabel = $rawIdentity?->idt_fon_code ? DB::connection('oracle')->table('GRH_OCT.FONCTION')
-            ->where('FON_CODE', $rawIdentity->idt_fon_code)->value('FON_DSG') : null;
+        if (!$rawIdentity) {
+            return null;
+        }
 
-        $bankLabel = $rawIdentity?->idt_bnk ? DB::connection('oracle')->table('GRH_OCT.BANQUE')
-            ->where('BNQ_CODE', $rawIdentity->idt_bnk)->value('BNQ_DSG') : null;
+        // Join to get labels
+        $posteLabel = $rawIdentity->IDT_POS_CODE 
+            ? DB::connection('oracle')->table('GRH_OCT.POS')
+                ->where('POS_CODE', $rawIdentity->IDT_POS_CODE)
+                ->value('POS_DSG')
+            : null;
 
-        $identity = $rawIdentity ? [
-            'IDT_MATAG' => $rawIdentity->idt_matag,
-            'NOM'       => $rawIdentity->idt_nomag,
-            'PRENOM'    => $rawIdentity->idt_prnag,
-            'POSTE'     => $posteLabel,
-            'SERVICE'   => $rawIdentity->idt_affect_geo,
-            'BANQUE'    => $bankLabel,
-            'RIB'       => $rawIdentity->rib,
-            'CATEGORIE' => (string) $rawIdentity->idt_categorie,
-            'CLASSE'    => $rawIdentity->idt_classep,
-        ] : null;
+        $sousPosteLabel = $rawIdentity->IDT_SPOS_CODE
+            ? DB::connection('oracle')->table('GRH_OCT.SOUPOS')
+                ->where('SPOS_CODE', $rawIdentity->IDT_SPOS_CODE)
+                ->value('SPOS_DSG')
+            : null;
 
-        // Fetch Gains and Retenues
-        $records = DB::connection('oracle')
+        $bankLabel = $rawIdentity->IDT_BNK
+            ? DB::connection('oracle')->table('GRH_OCT.BANQUE')
+                ->where('BNQ_CODE', $rawIdentity->IDT_BNK)
+                ->value('BNQ_DSG')
+            : null;
+
+        $emploiLabel = $rawIdentity->IDT_EMP_CODE
+            ? DB::connection('oracle')->table('GRH_OCT.EMPLOI_DT')
+                ->where('EMP_CODE', $rawIdentity->IDT_EMP_CODE)
+                ->value('EMP_DSG')
+            : null;
+
+        $fonctionLabel = $rawIdentity->IDT_FON_CODE
+            ? DB::connection('oracle')->table('GRH_OCT.FONCTION_DT')
+                ->where('FON_CODE', $rawIdentity->IDT_FON_CODE)
+                ->value('FON_DSG')
+            : null;
+
+        // Gender Mapping
+        $gender = $rawIdentity->IDT_SXAGE == 1 ? 'M' : 'F';
+
+        // Fetch Nombre d’Enfants
+        $nbrEnfants = DB::connection('oracle')
+            ->table('GRH_OCT.PAIE_MOIS')
+            ->where('IDT_MATAG', $idt_matag)
+            ->where('ANNEE', 2025)
+            ->where('MOIS', 3)
+            ->value('NBR_ENF_ALLOC') ?? 0;
+
+        // Fetch Salary Data (Gains and Retenues)
+        $salaryData = DB::connection('oracle')
             ->table('GRH_OCT.MVTPAIE as m')
             ->join('GRH_OCT.INDEM as i', 'm.IND_CODE', '=', 'i.IND_CODE')
             ->select(
@@ -49,57 +77,52 @@ class FichePaieQuery
                 'i.IND_DSG as ind_dsg',
                 'm.MVP_MNT as mvp_mnt',
                 'm.SENS as sens',
-                'm.TP_PAIE as tp_paie'
+                'i.IND_TYPE as ind_type'
             )
             ->where('m.IDT_MATAG', $idt_matag)
             ->where('m.ANN_AN', $annee)
-            ->where('m.MOIS_P', $mois)
+            ->where('m.NMM_CODE', $mois)
             ->whereNotNull('m.MVP_MNT')
             ->get();
 
-        $gains = $records->filter(fn($r) => $r->sens == 1 || $r->sens == 2)->values();
-        $retenues = $records->filter(fn($r) => $r->sens == -1)->values();
+        $gains_fixe = $salaryData->filter(fn($r) => $r->sens == 1 && $r->ind_type == 0)->values();
+        $gains_variable = $salaryData->filter(fn($r) => $r->sens == 1 && $r->ind_type == 1)->values();
+        $retenues_fixe = $salaryData->filter(fn($r) => $r->sens == 2 && $r->ind_type == 0)->values();
+        $retenues_variable = $salaryData->filter(fn($r) => $r->sens == 2 && $r->ind_type == 1)->values();
 
-        $salaireDeBase = $gains->firstWhere('ind_dsg', 'like', '%Salaire de Base%');
-        $prc = $gains->firstWhere('ind_dsg', 'like', '%P.R.C%');
-
-        // Fetch Cumul Data
-        $paieMois = DB::connection('oracle')->table('GRH_OCT.PAIE_MOIS')
-            ->select('CUM_IMPOSABLE', 'CUM_IRPP')
-            ->where('IDT_MATAG', $idt_matag)
-            ->where('ANNEE', $annee)
-            ->where('MOIS', $mois)
-            ->first();
-
-        // Fetch Capital Décès
-        $capitalDeces = DB::connection('oracle')
-            ->table('GSTK.DET_PRIME')
-            ->select('LIBELLE', 'CAPITAL', 'TAUX_A', 'MNT_PRIME')
-            ->where(function ($query) {
-                $query->where('LIBELLE', 'like', '%CAPITAL%')
-                      ->orWhere('LIBELLE', 'like', '%DÉCÈS%');
-            })
-            ->get();
-
-        // Calculate Totals
-        $salaireBrut = $gains->sum('mvp_mnt');
-        $totalRetenues = $retenues->sum('mvp_mnt');
-        $netAPayer = $salaireBrut - $totalRetenues;
+        $salaire_brut = optional($salaryData->firstWhere('ind_code', 99999))->mvp_mnt ?? 0;
+        $net_a_payer = optional($salaryData->firstWhere('ind_code', 999999))->mvp_mnt ?? 0;
 
         return [
-            'identity' => $identity,
-            'gains_fixe' => $gains->filter(fn($r) => $r->tp_paie == 1)->values(),
-            'gains_variable' => $gains->filter(fn($r) => $r->tp_paie != 1)->values(),
-            'retenues_fixe' => $retenues->filter(fn($r) => $r->tp_paie == 1)->values(),
-            'retenues_variable' => $retenues->filter(fn($r) => $r->tp_paie != 1)->values(),
-            'salaire_de_base' => $salaireDeBase,
-            'prc' => $prc,
-            'salaire_brut' => round($salaireBrut, 3),
-            'net_a_payer' => round($netAPayer, 3),
-            'cum_imposable' => round($paieMois?->cum_imposable ?? 0, 3),
-            'cum_irpp' => round($paieMois?->cum_irpp ?? 0, 3),
-            'retenues_sociales' => [], // Will stay empty unless you add RETPAT data later
-            'capital_deces' => $capitalDeces,
+            'identity' => [
+                'IDT_MATAG' => $rawIdentity->IDT_MATAG,
+                'NOM' => $rawIdentity->IDT_NOMAG,
+                'PRENOM' => $rawIdentity->IDT_PRNAG,
+                'POSTE' => $posteLabel,
+                'SOUS_POSTE' => $sousPosteLabel,
+                'BANQUE' => $bankLabel,
+                'RIB' => $rawIdentity->RIB,
+                'CATEGORIE' => $rawIdentity->IDT_CATEGORIE,
+                'ECHELLE' => $rawIdentity->GRP_CATEG,
+                'ECHELON' => $rawIdentity->IDT_CHO_CODE,
+                'DATE_ECHELON' => $rawIdentity->IDT_DATE_CHO,
+                'DATE_CATEGORIE' => $rawIdentity->IDT_DATE_CAT,
+                'DATE_POSTE' => $rawIdentity->IDT_DATE_POS,
+                'DATE_SOUS_POSTE' => $rawIdentity->IDT_DATE_SPOS,
+                'CLASSE' => $rawIdentity->IDT_CLASSEP,
+                'DATE_CLASSE' => $rawIdentity->IDT_DATE_CLASSEP,
+                'SEXE' => $gender,
+                'NOMBRE_ENFANTS' => $nbrEnfants,
+                'IDENTIFIANT_UNIQUE' => $rawIdentity->IDT_MATAS,
+                'EMPLOI' => $emploiLabel,
+                'FONCTION' => $fonctionLabel,
+            ],
+            'gains_fixe' => $gains_fixe,
+            'gains_variable' => $gains_variable,
+            'retenues_fixe' => $retenues_fixe,
+            'retenues_variable' => $retenues_variable,
+            'salaire_brut' => $salaire_brut,
+            'net_a_payer' => $net_a_payer,
         ];
     }
 }
