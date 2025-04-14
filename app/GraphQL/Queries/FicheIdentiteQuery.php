@@ -4,6 +4,7 @@ namespace App\GraphQL\Queries;
 
 use App\Models\IdTagent;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class FicheIdentiteQuery
 {
@@ -11,43 +12,65 @@ class FicheIdentiteQuery
     {
         $idt_matag = $args['idt_matag'];
 
+        // Find agent
         $rawIdentity = IdTagent::where('idt_matag', (int) $idt_matag)->first();
 
         if (!$rawIdentity) {
+            Log::error('Agent not found for idt_matag: ' . $idt_matag);
             return null;
         }
 
-        // Use optional to avoid errors if no matching data
+        // Log important fields before fetching
+        Log::debug('Agent fields', [
+            'idt_bnk' => $rawIdentity->idt_bnk,
+            'idt_fon_code' => $rawIdentity->idt_fon_code,
+            'idt_pos_code' => $rawIdentity->idt_pos_code,
+            'idt_spos_code' => $rawIdentity->idt_spos_code,
+        ]);
+
+        // Fetch labels
         $posteLabel = optional(DB::connection('oracle')->table('GRH_OCT.POS')
             ->where('POS_CODE', $rawIdentity->idt_pos_code)
-            ->first())->pos_dsg; // <--- lowercase pos_dsg because Oracle returns lowercase keys by default
-        
+            ->first())->pos_dsg;
+
         $sousPosteLabel = optional(DB::connection('oracle')->table('GRH_OCT.SOUPOS')
             ->where('SPS_CODE', $rawIdentity->idt_spos_code)
-            ->first())->sps_dsg; // <--- lowercase sps_dsg
-            $bankLabel = $rawIdentity?->idt_bnk ? DB::connection('oracle')->table('GRH_OCT.BANQUE')
-            ->where('BNQ_CODE', $rawIdentity->idt_bnk)->value('BNQ_DSG') : null;
+            ->first())->sps_dsg;
+
+        // Fetch Banque correctly (with BNQ_DSG, uppercase)
+        $bankLabel = $rawIdentity?->idt_bnk
+            ? DB::connection('oracle')->table('GRH_OCT.BANQUE')
+                ->where('BNQ_CODE', $rawIdentity->idt_bnk)
+                ->value('BNQ_DSG')
+            : null;
+
+        // Log result banque
+        Log::debug('Fetched bank label', ['bankLabel' => $bankLabel]);
 
         $emploiLabel = optional(DB::connection('oracle')->table('GRH_OCT.EMPLOI_DT')
             ->where('EMP_CODE', $rawIdentity->idt_emp_code)
-            ->first())->emp_dsg; // <--- lowercase emp_dsg
+            ->first())->emp_dsg;
 
-            $fonctionLabel = $rawIdentity?->idt_fon_code 
+        // Fetch Fonction correctly (with FON_DSG, uppercase)
+        $fonctionLabel = $rawIdentity?->idt_fon_code
             ? DB::connection('oracle')->table('GRH_OCT.FONCTION_DT')
                 ->where('FON_CODE', $rawIdentity->idt_fon_code)
-                ->value('fon_dsg') // 👈 lowercase
+                ->value('FON_DSG')
             : null;
-        
+
+        // Log result fonction
+        Log::debug('Fetched fonction label', ['fonctionLabel' => $fonctionLabel]);
+
         $gender = ($rawIdentity->idt_sxage == 1) ? 'M' : 'F';
 
         return [
             'IDT_MATAG' => $rawIdentity->idt_matag,
             'NOM' => $rawIdentity->idt_nomag,
             'PRENOM' => $rawIdentity->idt_prnag,
-            'POSTE' => $posteLabel, 
+            'POSTE' => $posteLabel,
             'SOUS_POSTE' => $sousPosteLabel,
             'SERVICE' => null,
-            'BANQUE' => $bankLabel, 
+            'BANQUE' => $bankLabel,
             'RIB' => $rawIdentity->rib,
             'CATEGORIE' => $rawIdentity->idt_categorie,
             'ECHELLE' => $rawIdentity->grp_categ,
@@ -62,7 +85,7 @@ class FicheIdentiteQuery
             'NOMBRE_ENFANTS' => 0,
             'IDENTIFIANT_UNIQUE' => $rawIdentity->idt_matas,
             'EMPLOI' => $emploiLabel,
-            'FONCTION' => $fonctionLabel, 
+            'FONCTION' => $fonctionLabel,
         ];
     }
 }
