@@ -35,11 +35,11 @@ class FicheIdentiteQuery
             ->where('EMP_CODE', $rawIdentity->idt_emp_code)
             ->first())->emp_dsg; // <--- lowercase emp_dsg
 
-            $fonctionLabel = $rawIdentity?->IDT_FON_CODE 
-            ? DB::connection('oracle')->table('GRH_OCT.FONCTION_DT')
-                ->where('FON_CODE', $rawIdentity->IDT_FON_CODE)
-                ->value('FON_DSG')
-            : null;
+            $fonctionLabel = $rawIdentity?->idt_fon_code 
+    ? DB::connection('oracle')->table('GRH_OCT.FONCTION_DT')
+        ->where('FON_CODE', $rawIdentity->idt_fon_code)
+        ->value('FON_DSG')
+    : null;
 
         $gender = ($rawIdentity->idt_sxage == 1) ? 'M' : 'F';
 
