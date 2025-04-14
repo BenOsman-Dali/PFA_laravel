@@ -43,19 +43,22 @@ class IdTagent extends Model
         'IDT_MATAG' => 'string', // To avoid integer/leading zero problems
     ];
 
+    protected $guarded = []; // allow all attributes
+
     public function getAttribute($key)
-{
-    // Try lowercase version first (default Laravel behavior)
-    if (array_key_exists($key, $this->attributes)) {
+    {
+        // Try normal (lowercase)
+        if (array_key_exists($key, $this->attributes)) {
+            return parent::getAttribute($key);
+        }
+    
+        // Try UPPERCASE (Oracle returns uppercase fields sometimes)
+        if (array_key_exists(strtoupper($key), $this->attributes)) {
+            return $this->attributes[strtoupper($key)];
+        }
+    
         return parent::getAttribute($key);
     }
-
-    // Then try UPPERCASE version (Oracle columns)
-    if (array_key_exists(strtoupper($key), $this->attributes)) {
-        return $this->attributes[strtoupper($key)];
-    }
-
-    return parent::getAttribute($key);
-}
+    
 
 }
