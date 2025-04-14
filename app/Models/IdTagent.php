@@ -43,14 +43,19 @@ class IdTagent extends Model
         'IDT_MATAG' => 'string', // To avoid integer/leading zero problems
     ];
 
-    public function getIdtBnkAttribute()
+    public function getAttribute($key)
 {
-    return $this->attributes['IDT_BNK'];
-}
+    // Try lowercase version first (default Laravel behavior)
+    if (array_key_exists($key, $this->attributes)) {
+        return parent::getAttribute($key);
+    }
 
-public function getIdtFonCodeAttribute()
-{
-    return $this->attributes['IDT_FON_CODE'];
+    // Then try UPPERCASE version (Oracle columns)
+    if (array_key_exists(strtoupper($key), $this->attributes)) {
+        return $this->attributes[strtoupper($key)];
+    }
+
+    return parent::getAttribute($key);
 }
 
 }
