@@ -14,8 +14,11 @@ class FichePaieQuery
         $mois = $args['mois'];
 
         // Fetch Identity
-        $rawIdentity = IdTagent::where('IDT_MATAG', (int) $idt_matag)->first();
-
+        $rawIdentity = DB::connection('oracle')
+        ->table('GRH_OCT.IDTAGENT')
+        ->where('IDT_MATAG', (int) $idt_matag)
+        ->first();
+    
         if (!$rawIdentity) {
             return null;
         }
