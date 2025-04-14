@@ -45,24 +45,24 @@ type FicheIdentite {
   NOM: String
   PRENOM: String
   POSTE: String
-  SOUS_POSTE: String  # ✅ Add this
+  SOUS_POSTE: String 
   SERVICE: String
   BANQUE: String
   RIB: String
   CATEGORIE: String
-  ECHELLE: String  # ✅ Add this
-  ECHELON: String  # ✅ Add this
-  DATE_ECHELON: DateTime  # ✅ Add this
-  DATE_CATEGORIE: DateTime  # ✅ Add this
-  DATE_POSTE: DateTime  # ✅ Add this
-  DATE_SOUS_POSTE: DateTime  # ✅ Add this
+  ECHELLE: String  
+  ECHELON: String  
+  DATE_ECHELON: DateTime  
+  DATE_CATEGORIE: DateTime  
+  DATE_POSTE: DateTime  
+  DATE_SOUS_POSTE: DateTime  
   CLASSE: String
-  DATE_CLASSE: DateTime  # ✅ Add this
-  SEXE: String  # ✅ Add this (M or F)
-  NOMBRE_ENFANTS: Int  # ✅ Add this
-  IDENTIFIANT_UNIQUE: String  # ✅ Add this
-  EMPLOI: String  # ✅ Add this
-  FONCTION: String  # ✅ Add this
+  DATE_CLASSE: DateTime  
+  SEXE: String   (M or F)
+  NOMBRE_ENFANTS: Int  
+  IDENTIFIANT_UNIQUE: String  
+  EMPLOI: String  
+  FONCTION: String  
 }
 
 
