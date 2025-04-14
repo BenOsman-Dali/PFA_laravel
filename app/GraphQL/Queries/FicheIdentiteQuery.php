@@ -11,51 +11,43 @@ class FicheIdentiteQuery
     {
         $idt_matag = $args['idt_matag'];
 
-        // Fetch the agent from Oracle
         $rawIdentity = IdTagent::where('idt_matag', (int) $idt_matag)->first();
 
         if (!$rawIdentity) {
             return null;
         }
 
-        // Fetch related data
-        $posteLabel = optional(DB::connection('oracle')
-            ->table('GRH_OCT.POS')
+        // Use optional to avoid errors if no matching data
+        $posteLabel = optional(DB::connection('oracle')->table('GRH_OCT.POS')
             ->where('POS_CODE', $rawIdentity->idt_pos_code)
-            ->first())->pos_dsg;
-
-        $sousPosteLabel = optional(DB::connection('oracle')
-            ->table('GRH_OCT.SOUPOS')
+            ->first())->pos_dsg; // <--- lowercase pos_dsg because Oracle returns lowercase keys by default
+        
+        $sousPosteLabel = optional(DB::connection('oracle')->table('GRH_OCT.SOUPOS')
             ->where('SPS_CODE', $rawIdentity->idt_spos_code)
-            ->first())->sps_dsg;
+            ->first())->sps_dsg; // <--- lowercase sps_dsg
 
-        $bankLabel = optional(DB::connection('oracle')
-            ->table('GRH_OCT.BANQUE')
+        $bankLabel = optional(DB::connection('oracle')->table('GRH_OCT.BANQUE')
             ->where('BNQ_CODE', $rawIdentity->idt_bnk)
-            ->first())->bnq_dsg;
+            ->first())->bnq_dsg; // <--- lowercase bnq_dsg
 
-        $emploiLabel = optional(DB::connection('oracle')
-            ->table('GRH_OCT.EMPLOI_DT')
+        $emploiLabel = optional(DB::connection('oracle')->table('GRH_OCT.EMPLOI_DT')
             ->where('EMP_CODE', $rawIdentity->idt_emp_code)
-            ->first())->emp_dsg;
+            ->first())->emp_dsg; // <--- lowercase emp_dsg
 
-        $fonctionLabel = optional(DB::connection('oracle')
-            ->table('GRH_OCT.FONCTION_DT')
+        $fonctionLabel = optional(DB::connection('oracle')->table('GRH_OCT.FONCTION_DT')
             ->where('FON_CODE', $rawIdentity->idt_fon_code)
-            ->first())->fon_dsg;
+            ->first())->fon_dsg; // <--- lowercase fon_dsg
 
-        // Correct gender mapping (Oracle: 1 = Male, 2 = Female)
         $gender = ($rawIdentity->idt_sxage == 1) ? 'M' : 'F';
 
-        // Final response
         return [
             'IDT_MATAG' => $rawIdentity->idt_matag,
             'NOM' => $rawIdentity->idt_nomag,
             'PRENOM' => $rawIdentity->idt_prnag,
-            'POSTE' => $posteLabel,
+            'POSTE' => $posteLabel,  // May stay null
             'SOUS_POSTE' => $sousPosteLabel,
-            'SERVICE' => null, // If you want to add later
-            'BANQUE' => $bankLabel,
+            'SERVICE' => null,
+            'BANQUE' => $bankLabel,  // Should now return "U.B.C.I"
             'RIB' => $rawIdentity->rib,
             'CATEGORIE' => $rawIdentity->idt_categorie,
             'ECHELLE' => $rawIdentity->grp_categ,
@@ -67,10 +59,10 @@ class FicheIdentiteQuery
             'CLASSE' => $rawIdentity->idt_classep,
             'DATE_CLASSE' => $rawIdentity->idt_date_classep,
             'SEXE' => $gender,
-            'NOMBRE_ENFANTS' => 0, // Not calculated in this query
+            'NOMBRE_ENFANTS' => 0,
             'IDENTIFIANT_UNIQUE' => $rawIdentity->idt_matas,
             'EMPLOI' => $emploiLabel,
-            'FONCTION' => $fonctionLabel,
+            'FONCTION' => $fonctionLabel, // Should now return "SOUS-DIRECTEUR"
         ];
     }
 }
