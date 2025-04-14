@@ -16,6 +16,28 @@ class FichePaieQuery
         // Fetch Identity
         $rawIdentity = DB::connection('oracle')
         ->table('GRH_OCT.IDTAGENT')
+        ->select(
+            'IDT_MATAG', 
+            'IDT_NOMAG', 
+            'IDT_PRNAG', 
+            'IDT_FON_CODE', 
+            'IDT_POS_CODE', 
+            'IDT_SPOS_CODE', 
+            'IDT_BNK', 
+            'RIB', 
+            'IDT_CATEGORIE', 
+            'GRP_CATEG', 
+            'IDT_CHO_CODE', 
+            'IDT_DATE_CHO',
+            'IDT_DATE_CAT', 
+            'IDT_DATE_POS', 
+            'IDT_DATE_SPOS', 
+            'IDT_CLASSEP',
+            'IDT_DATE_CLASSEP', 
+            'IDT_SXAGE', 
+            'IDT_MATAS', 
+            'IDT_EMP_CODE'
+        )
         ->where('IDT_MATAG', (int) $idt_matag)
         ->first();
     
