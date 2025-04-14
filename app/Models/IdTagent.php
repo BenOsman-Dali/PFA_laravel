@@ -1,64 +1,88 @@
 <?php
 
-namespace App\Models;
+namespace App\GraphQL\Queries;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Models\IdTagent;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
-class IdTagent extends Model
+class FicheIdentiteQuery
 {
-    protected $connection = 'oracle'; // Connection to Oracle DB
-    protected $table = 'GRH_OCT.IDTAGENT';
-    protected $primaryKey = 'IDT_MATAG'; // Primary key
-    public $incrementing = false;     // No auto-increment
-    public $timestamps = false;       // No timestamps (created_at, updated_at)
-
-    // Here the fields you want to allow mass assignment
-    protected $fillable = [
-        'IDT_MATAG',
-        'IDT_NOMAG',
-        'IDT_PRNAG',
-        'IDT_NOMAGAR',
-        'IDT_PRNAGAR',
-        'IDT_POS_CODE',
-        'IDT_SPOS_CODE',
-        'IDT_BNK',
-        'RIB',
-        'IDT_CATEGORIE',
-        'GRP_CATEG',
-        'IDT_CHO_CODE',
-        'IDT_DATE_CHO',
-        'IDT_DATE_CAT',
-        'IDT_DATE_POS',
-        'IDT_DATE_SPOS',
-        'IDT_CLASSEP',
-        'IDT_DATE_CLASSEP',
-        'IDT_SXAGE',
-        'IDT_MATAS',
-        'IDT_EMP_CODE',
-        'IDT_FON_CODE'
-    ];
-
-    // Very important: Eloquent uses lowercase attributes!
-    protected $casts = [
-        'IDT_MATAG' => 'string', // To avoid integer/leading zero problems
-    ];
-
-    protected $guarded = []; // allow all attributes
-
-    public function getAttribute($key)
+    public function resolve($root, array $args)
     {
-        // Try normal (lowercase)
-        if (array_key_exists($key, $this->attributes)) {
-            return parent::getAttribute($key);
-        }
-    
-        // Try UPPERCASE (Oracle returns uppercase fields sometimes)
-        if (array_key_exists(strtoupper($key), $this->attributes)) {
-            return $this->attributes[strtoupper($key)];
-        }
-    
-        return parent::getAttribute($key);
-    }
-    
+        $idt_matag = $args['idt_matag'];
 
+        // Find agent
+        $rawIdentity = IdTagent::where('idt_matag', (int) $idt_matag)->first();
+
+        if (!$rawIdentity) {
+            Log::error('Agent not found for idt_matag: ' . $idt_matag);
+            return null;
+        }
+
+        // Fetch children names
+        $children = DB::connection('oracle')->table('GRH_OCT.ENFANT')
+            ->select('ENF_PRN')
+            ->where('IDT_MATAG', (string) $rawIdentity->idt_matag)
+            ->get()
+            ->pluck('ENF_PRN')
+            ->filter()
+            ->values()
+            ->toArray();
+
+        $numberOfChildren = count($children);
+
+        // Fetch labels
+        $posteLabel = optional(DB::connection('oracle')->table('GRH_OCT.POS')
+            ->where('POS_CODE', $rawIdentity->idt_pos_code)
+            ->first())->pos_dsg;
+
+        $sousPosteLabel = optional(DB::connection('oracle')->table('GRH_OCT.SOUPOS')
+            ->where('SPS_CODE', $rawIdentity->idt_spos_code)
+            ->first())->sps_dsg;
+
+        $bankLabel = $rawIdentity?->idt_bnk
+            ? DB::connection('oracle')->table('GRH_OCT.BANQUE')
+                ->where('BNQ_CODE', (string) $rawIdentity->idt_bnk)
+                ->value('BNQ_DSG')
+            : null;
+
+        $emploiLabel = optional(DB::connection('oracle')->table('GRH_OCT.EMPLOI_DT')
+            ->where('EMP_CODE', $rawIdentity->idt_emp_code)
+            ->first())->emp_dsg;
+
+        $fonctionLabel = $rawIdentity?->idt_fon_code
+            ? DB::connection('oracle')->table('GRH_OCT.FONCTION_DT')
+                ->where('FON_CODE', (string) $rawIdentity->idt_fon_code)
+                ->value('FON_DSG')
+            : null;
+
+        $gender = ($rawIdentity->idt_sxage == 1) ? 'M' : 'F';
+
+        return [
+            'IDT_MATAG' => $rawIdentity->idt_matag,
+            'NOM' => $rawIdentity->idt_nomag,
+            'PRENOM' => $rawIdentity->idt_prnag,
+            'POSTE' => $posteLabel,
+            'SOUS_POSTE' => $sousPosteLabel,
+            'SERVICE' => null,
+            'BANQUE' => $bankLabel,
+            'RIB' => $rawIdentity->rib,
+            'CATEGORIE' => $rawIdentity->idt_categorie,
+            'ECHELLE' => $rawIdentity->grp_categ,
+            'ECHELON' => $rawIdentity->idt_cho_code,
+            'DATE_ECHELON' => $rawIdentity->idt_date_cho,
+            'DATE_CATEGORIE' => $rawIdentity->idt_date_cat,
+            'DATE_POSTE' => $rawIdentity->idt_date_pos,
+            'DATE_SOUS_POSTE' => $rawIdentity->idt_date_spos,
+            'CLASSE' => $rawIdentity->idt_classep,
+            'DATE_CLASSE' => $rawIdentity->idt_date_classep,
+            'SEXE' => $gender,
+            'NOMBRE_ENFANTS' => $numberOfChildren,   // updated
+            'ENFANTS_LISTE' => $children,             // added
+            'IDENTIFIANT_UNIQUE' => $rawIdentity->idt_matas,
+            'EMPLOI' => $emploiLabel,
+            'FONCTION' => $fonctionLabel,
+        ];
+    }
 }
