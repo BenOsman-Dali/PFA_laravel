@@ -20,17 +20,18 @@ class FicheIdentiteQuery
             return null;
         }
 
-        // Fetch children names
-        $children = DB::connection('oracle')->table('GRH_OCT.ENFANT')
-            ->select('ENF_PRN')
-            ->where('IDT_MATAG', (string) $rawIdentity->idt_matag)
-            ->get()
-            ->pluck('ENF_PRN')
-            ->filter()
-            ->values()
-            ->toArray();
+// Fetch children names (fixed version)
+$children = DB::connection('oracle')
+    ->select("SELECT ENF_PRN FROM GRH_OCT.ENFANT WHERE IDT_MATAG = ?", [(string) $rawIdentity->idt_matag]);
 
-        $numberOfChildren = count($children);
+$children = collect($children)
+    ->pluck('enf_prn') // lowercase because DB::select() returns objects with lowercase keys
+    ->filter()
+    ->values()
+    ->toArray();
+
+$numberOfChildren = count($children);
+
 
         // Fetch labels
         $posteLabel = optional(DB::connection('oracle')->table('GRH_OCT.POS')
