@@ -45,25 +45,26 @@ type FicheIdentite {
   NOM: String
   PRENOM: String
   POSTE: String
-  SOUS_POSTE: String 
+  SOUS_POSTE: String
   SERVICE: String
   BANQUE: String
   RIB: String
   CATEGORIE: String
-  ECHELLE: String  
-  ECHELON: String  
-  DATE_ECHELON: DateTime  
-  DATE_CATEGORIE: DateTime  
-  DATE_POSTE: DateTime  
-  DATE_SOUS_POSTE: DateTime  
+  ECHELLE: String
+  ECHELON: String
+  DATE_ECHELON: DateTime
+  DATE_CATEGORIE: DateTime
+  DATE_POSTE: DateTime
+  DATE_SOUS_POSTE: DateTime
   CLASSE: String
-  DATE_CLASSE: DateTime  
-  SEXE: String 
-  NOMBRE_ENFANTS: Int  
-  IDENTIFIANT_UNIQUE: String  
-  EMPLOI: String  
-  FONCTION: String  
+  DATE_CLASSE: DateTime
+  SEXE: String
+  NOMBRE_ENFANTS: Int
+  IDENTIFIANT_UNIQUE: String
+  EMPLOI: String
+  FONCTION: String
 }
+
 
 
 type FichePaieItem {
