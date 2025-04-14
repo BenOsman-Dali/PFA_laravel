@@ -62,6 +62,19 @@ class FicheIdentiteQuery
 
         // Log result fonction
         Log::debug('Fetched fonction label', ['fonctionLabel' => $fonctionLabel]);
+        // Log full raw agent object
+Log::debug('Raw Agent Identity Object:', (array) $rawIdentity);
+
+// Log each field separately
+Log::debug('IDT_MATAG:', [$rawIdentity?->idt_matag]);
+Log::debug('IDT_BNK:', [$rawIdentity?->IDT_BNK]);
+Log::debug('idt_bnk:', [$rawIdentity?->idt_bnk]);
+Log::debug('IDT_FON_CODE:', [$rawIdentity?->IDT_FON_CODE]);
+Log::debug('idt_fon_code:', [$rawIdentity?->idt_fon_code]);
+
+// Log attributes array manually
+Log::debug('Attributes array:', $rawIdentity?->getAttributes() ?? []);
+
 
         $gender = ($rawIdentity->idt_sxage == 1) ? 'M' : 'F';
 
