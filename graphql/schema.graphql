@@ -91,17 +91,6 @@ type FichePaieGrouped {
   capital_deces: [CapitalDeces!]!
 }
 
-type FicheIdentite {
-  IDT_MATAG: String
-  NOM: String
-  PRENOM: String
-  POSTE: String
-  SERVICE: String
-  BANQUE: String
-  RIB: String
-  CATEGORIE: String
-  CLASSE: String
-}
 
 
 
