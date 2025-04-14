@@ -58,7 +58,7 @@ type FicheIdentite {
   DATE_SOUS_POSTE: DateTime  
   CLASSE: String
   DATE_CLASSE: DateTime  
-  SEXE: String   (M or F)
+  SEXE: String 
   NOMBRE_ENFANTS: Int  
   IDENTIFIANT_UNIQUE: String  
   EMPLOI: String  
