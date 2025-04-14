@@ -20,7 +20,7 @@ class FicheSalaireQuery
                 'i.IND_DSG as ind_dsg',
                 'm.MVP_MNT as mvp_mnt',
                 'm.SENS as sens',
-                'i.FAMILLE as famille'   // <--- use FAMILLE instead of IND_TYPE
+                'i.FAMILLE as famille'
             )
             ->where('m.IDT_MATAG', $idt_matag)
             ->where('m.ANN_AN', $annee)
@@ -31,7 +31,10 @@ class FicheSalaireQuery
         $gains_fixe = $salaryData->filter(fn($r) => $r->sens == 1 && in_array($r->famille, [1, 2, 3, 4, 5]))->values();
         $gains_variable = $salaryData->filter(fn($r) => $r->sens == 1 && !in_array($r->famille, [1, 2, 3, 4, 5]))->values();
         $retenues_fixe = $salaryData->filter(fn($r) => $r->sens == 2 && in_array($r->famille, [1, 2, 3, 4, 5]))->values();
-        $retenues_variable = $salaryData->filter(fn($r) => $r->sens == 2 && !in_array($r->famille, [1, 2, 3, 4, 5]))->values();
+        
+        $retenues_variable = $salaryData
+            ->filter(fn($r) => $r->sens == 2 && !in_array($r->famille, [1, 2, 3, 4, 5]) && $r->ind_code != 999999) // ❗ EXCLUDE 999999
+            ->values();
 
         $salaire_brut = optional($salaryData->firstWhere('ind_code', 99999))->mvp_mnt ?? 0;
         $net_a_payer = optional($salaryData->firstWhere('ind_code', 999999))->mvp_mnt ?? 0;
@@ -41,14 +44,14 @@ class FicheSalaireQuery
             'gains_variable' => $gains_variable,
             'retenues_fixe' => $retenues_fixe,
             'retenues_variable' => $retenues_variable,
-            'salaire_de_base' => $salaryData->firstWhere('ind_code', 1001), // Example
-            'prc' => $salaryData->firstWhere('ind_code', 1042), // Example
+            'salaire_de_base' => $salaryData->firstWhere('ind_code', 1001),
+            'prc' => $salaryData->firstWhere('ind_code', 1042),
             'salaire_brut' => $salaire_brut,
             'net_a_payer' => $net_a_payer,
-            'cum_imposable' => null, // Optional if you have it
-            'cum_irpp' => null, // Optional if you have it
-            'retenues_sociales' => [], // Optional if you want
-            'capital_deces' => [], // Optional if you want
+            'cum_imposable' => null,
+            'cum_irpp' => null,
+            'retenues_sociales' => [],
+            'capital_deces' => [],
         ];
     }
 }
