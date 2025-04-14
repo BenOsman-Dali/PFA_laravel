@@ -6,13 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class IdTagent extends Model
 {
-    protected $connection = 'oracle'; // Connection to Oracle DB
-    protected $table = 'IDTAGENT';    // Only the table name, no schema here
-    protected $primaryKey = 'IDT_MATAG'; // Primary key
-    public $incrementing = false;     // No auto-increment
-    public $timestamps = false;       // No timestamps (created_at, updated_at)
+    protected $connection = 'oracle'; // Oracle connection
+    protected $table = 'IDTAGENT';     // Table name
+    protected $primaryKey = 'IDT_MATAG';
+    public $incrementing = false;
+    public $timestamps = false;
 
-    // Here the fields you want to allow mass assignment
     protected $fillable = [
         'IDT_MATAG',
         'IDT_NOMAG',
@@ -38,8 +37,8 @@ class IdTagent extends Model
         'IDT_FON_CODE'
     ];
 
-    // Very important: Eloquent uses lowercase attributes!
+    // Important: Cast IDT_MATAG to string to avoid issues
     protected $casts = [
-        'IDT_MATAG' => 'string', // To avoid integer/leading zero problems
+        'IDT_MATAG' => 'string',
     ];
 }

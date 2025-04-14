@@ -12,78 +12,76 @@ class FicheIdentiteQuery
     {
         $idt_matag = $args['idt_matag'];
 
-        // Find agent
-        $rawIdentity = IdTagent::where('idt_matag', (int) $idt_matag)->first();
+        $rawIdentity = IdTagent::where('IDT_MATAG', (int) $idt_matag)->first();
 
         if (!$rawIdentity) {
-            Log::error('Agent not found for idt_matag: ' . $idt_matag);
+            Log::error('Agent not found for idt_matag', ['idt_matag' => $idt_matag]);
             return null;
         }
 
-        // Log important fields before fetching
-        Log::debug('Agent fields', [
-            'idt_bnk' => $rawIdentity->idt_bnk,
-            'idt_fon_code' => $rawIdentity->idt_fon_code,
-            'idt_pos_code' => $rawIdentity->idt_pos_code,
-            'idt_spos_code' => $rawIdentity->idt_spos_code,
+        // Log raw fields from Oracle
+        Log::debug('Fetched raw agent fields', [
+            'IDT_BNK' => $rawIdentity->IDT_BNK,
+            'IDT_FON_CODE' => $rawIdentity->IDT_FON_CODE,
+            'IDT_POS_CODE' => $rawIdentity->IDT_POS_CODE,
+            'IDT_SPOS_CODE' => $rawIdentity->IDT_SPOS_CODE,
         ]);
 
-        // Fetch labels
+        // Fetch Poste
         $posteLabel = optional(DB::connection('oracle')->table('GRH_OCT.POS')
-            ->where('POS_CODE', $rawIdentity->idt_pos_code)
-            ->first())->pos_dsg;
+            ->where('POS_CODE', $rawIdentity->IDT_POS_CODE)
+            ->first())->POS_DSG;
 
+        // Fetch Sous-Poste
         $sousPosteLabel = optional(DB::connection('oracle')->table('GRH_OCT.SOUPOS')
-            ->where('SPS_CODE', $rawIdentity->idt_spos_code)
-            ->first())->sps_dsg;
+            ->where('SPS_CODE', $rawIdentity->IDT_SPOS_CODE)
+            ->first())->SPS_DSG;
 
-        // Fetch Banque correctly (with BNQ_DSG, uppercase)
-        $bankLabel = $rawIdentity?->idt_bnk
+        // Fetch Banque
+        $bankLabel = $rawIdentity?->IDT_BNK
             ? DB::connection('oracle')->table('GRH_OCT.BANQUE')
-                ->where('BNQ_CODE', $rawIdentity->idt_bnk)
+                ->where('BNQ_CODE', $rawIdentity->IDT_BNK)
                 ->value('BNQ_DSG')
             : null;
-
-        // Log result banque
         Log::debug('Fetched bank label', ['bankLabel' => $bankLabel]);
 
+        // Fetch Emploi
         $emploiLabel = optional(DB::connection('oracle')->table('GRH_OCT.EMPLOI_DT')
-            ->where('EMP_CODE', $rawIdentity->idt_emp_code)
-            ->first())->emp_dsg;
+            ->where('EMP_CODE', $rawIdentity->IDT_EMP_CODE)
+            ->first())->EMP_DSG;
 
-        // Fetch Fonction correctly (with FON_DSG, uppercase)
-        $fonctionLabel = $rawIdentity?->idt_fon_code
+        // Fetch Fonction
+        $fonctionLabel = $rawIdentity?->IDT_FON_CODE
             ? DB::connection('oracle')->table('GRH_OCT.FONCTION_DT')
-                ->where('FON_CODE', $rawIdentity->idt_fon_code)
+                ->where('FON_CODE', $rawIdentity->IDT_FON_CODE)
                 ->value('FON_DSG')
             : null;
-
-        // Log result fonction
         Log::debug('Fetched fonction label', ['fonctionLabel' => $fonctionLabel]);
 
-        $gender = ($rawIdentity->idt_sxage == 1) ? 'M' : 'F';
+        // Gender
+        $gender = ($rawIdentity->IDT_SXAGE == 1) ? 'M' : 'F';
 
         return [
-            'IDT_MATAG' => $rawIdentity->idt_matag,
-            'NOM' => $rawIdentity->idt_nomag,
-            'PRENOM' => $rawIdentity->idt_prnag,
+            'IDT_MATAG' => $rawIdentity->IDT_MATAG,
+            'NOM' => $rawIdentity->IDT_NOMAG,
+            'PRENOM' => $rawIdentity->IDT_PRNAG,
             'POSTE' => $posteLabel,
             'SOUS_POSTE' => $sousPosteLabel,
             'SERVICE' => null,
             'BANQUE' => $bankLabel,
-            'RIB' => $rawIdentity->rib,
-            'CATEGORIE' => $rawIdentity->idt_categorie,
-            'ECHELLE' => $rawIdentity->grp_categ,
-            'ECHELON' => $rawIdentity->idt_cho_code,
-            'DATE_ECHELON' => $rawIdentity->idt_date_cho,
-            'DATE_CATEGORIE' => $rawIdentity->idt_date_cat,
-            'DATE_POSTE' => $rawIdentity->idt_date_pos,
-            'DATE_SOUS_POSTE' => $rawIdentity->idt_date_spos,
-            'CLASSE' => $rawIdentity->idt_classep,
-            'DATE_CLASSE' => $rawIdentity->idt_date_classep,
+            'RIB' => $rawIdentity->RIB,
+            'CATEGORIE' => $rawIdentity->IDT_CATEGORIE,
+            'ECHELLE' => $rawIdentity->GRP_CATEG,
+            'ECHELON' => $rawIdentity->IDT_CHO_CODE,
+            'DATE_ECHELON' => $rawIdentity->IDT_DATE_CHO,
+            'DATE_CATEGORIE' => $rawIdentity->IDT_DATE_CAT,
+            'DATE_POSTE' => $rawIdentity->IDT_DATE_POS,
+            'DATE_SOUS_POSTE' => $rawIdentity->IDT_DATE_SPOS,
+            'CLASSE' => $rawIdentity->IDT_CLASSEP,
+            'DATE_CLASSE' => $rawIdentity->IDT_DATE_CLASSEP,
             'SEXE' => $gender,
             'NOMBRE_ENFANTS' => 0,
-            'IDENTIFIANT_UNIQUE' => $rawIdentity->idt_matas,
+            'IDENTIFIANT_UNIQUE' => $rawIdentity->IDT_MATAS,
             'EMPLOI' => $emploiLabel,
             'FONCTION' => $fonctionLabel,
         ];
