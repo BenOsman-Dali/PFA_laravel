@@ -15,13 +15,6 @@ class FichePaieQuery
         // Fetch Identity
         $rawIdentity = DB::connection('oracle')
             ->table('GRH_OCT.IDTAGENT')
-            ->select(
-                'IDT_MATAG', 'IDT_NOMAG', 'IDT_PRNAG', 'IDT_FON_CODE', 
-                'IDT_POS_CODE', 'IDT_SPOS_CODE', 'IDT_BNK', 'RIB', 
-                'IDT_CATEGORIE', 'GRP_CATEG', 'IDT_CHO_CODE', 'IDT_DATE_CHO',
-                'IDT_DATE_CAT', 'IDT_DATE_POS', 'IDT_DATE_SPOS', 'IDT_CLASSEP',
-                'IDT_DATE_CLASSEP', 'IDT_SXAGE', 'IDT_MATAS', 'IDT_EMP_CODE'
-            )
             ->where('IDT_MATAG', (int) $idt_matag)
             ->first();
 
@@ -29,31 +22,17 @@ class FichePaieQuery
             return null;
         }
 
-        // Safe Access
-        $posteLabel = $rawIdentity->IDT_POS_CODE 
-            ? optional(DB::connection('oracle')->table('GRH_OCT.POS')->where('POS_CODE', $rawIdentity->IDT_POS_CODE)->first())->POS_DSG
-            : null;
+        // Safe access with optional() in case values are NULL
+        $posteLabel = optional(DB::connection('oracle')->table('GRH_OCT.POS')->where('POS_CODE', $rawIdentity->IDT_POS_CODE)->first())->POS_DSG;
+        $sousPosteLabel = optional(DB::connection('oracle')->table('GRH_OCT.SOUPOS')->where('SPOS_CODE', $rawIdentity->IDT_SPOS_CODE)->first())->SPOS_DSG;
+        $bankLabel = optional(DB::connection('oracle')->table('GRH_OCT.BANQUE')->where('BNQ_CODE', $rawIdentity->IDT_BNK)->first())->BNQ_DSG;
+        $emploiLabel = optional(DB::connection('oracle')->table('GRH_OCT.EMPLOI_DT')->where('EMP_CODE', $rawIdentity->IDT_EMP_CODE)->first())->EMP_DSG;
+        $fonctionLabel = optional(DB::connection('oracle')->table('GRH_OCT.FONCTION_DT')->where('FON_CODE', $rawIdentity->IDT_FON_CODE)->first())->FON_DSG;
 
-        $sousPosteLabel = $rawIdentity->IDT_SPOS_CODE 
-            ? optional(DB::connection('oracle')->table('GRH_OCT.SOUPOS')->where('SPOS_CODE', $rawIdentity->IDT_SPOS_CODE)->first())->SPOS_DSG
-            : null;
+        // Correct Gender Mapping
+        $gender = ($rawIdentity->IDT_SXAGE == 1) ? 'M' : 'F';
 
-        $bankLabel = $rawIdentity->IDT_BNK 
-            ? optional(DB::connection('oracle')->table('GRH_OCT.BANQUE')->where('BNQ_CODE', $rawIdentity->IDT_BNK)->first())->BNQ_DSG
-            : null;
-
-        $emploiLabel = $rawIdentity->IDT_EMP_CODE 
-            ? optional(DB::connection('oracle')->table('GRH_OCT.EMPLOI_DT')->where('EMP_CODE', $rawIdentity->IDT_EMP_CODE)->first())->EMP_DSG
-            : null;
-
-        $fonctionLabel = $rawIdentity->IDT_FON_CODE 
-            ? optional(DB::connection('oracle')->table('GRH_OCT.FONCTION_DT')->where('FON_CODE', $rawIdentity->IDT_FON_CODE)->first())->FON_DSG
-            : null;
-
-        // Gender Mapping (corrected)
-        $gender = $rawIdentity->IDT_SXAGE == 1 ? 'M' : 'F';
-
-        // Fetch Nombre d'Enfants
+        // Fetch Nombre d’Enfants
         $nbrEnfants = DB::connection('oracle')
             ->table('GRH_OCT.PAIE_MOIS')
             ->where('IDT_MATAG', $idt_matag)
@@ -61,7 +40,7 @@ class FichePaieQuery
             ->where('MOIS', $mois)
             ->value('NBR_ENF_ALLOC') ?? 0;
 
-        // Fetch Salary Data
+        // Fetch Salary Data (Gains and Retenues)
         $salaryData = DB::connection('oracle')
             ->table('GRH_OCT.MVTPAIE as m')
             ->join('GRH_OCT.INDEM as i', 'm.IND_CODE', '=', 'i.IND_CODE')
@@ -88,27 +67,27 @@ class FichePaieQuery
 
         return [
             'identity' => [
-                'IDT_MATAG' => $rawIdentity->IDT_MATAG,
-                'NOM' => $rawIdentity->IDT_NOMAG,
-                'PRENOM' => $rawIdentity->IDT_PRNAG,
-                'POSTE' => $posteLabel,
-                'SOUS_POSTE' => $sousPosteLabel,
-                'BANQUE' => $bankLabel,
-                'RIB' => $rawIdentity->RIB,
-                'CATEGORIE' => $rawIdentity->IDT_CATEGORIE,
-                'ECHELLE' => $rawIdentity->GRP_CATEG,
-                'ECHELON' => $rawIdentity->IDT_CHO_CODE,
-                'DATE_ECHELON' => $rawIdentity->IDT_DATE_CHO,
-                'DATE_CATEGORIE' => $rawIdentity->IDT_DATE_CAT,
-                'DATE_POSTE' => $rawIdentity->IDT_DATE_POS,
-                'DATE_SOUS_POSTE' => $rawIdentity->IDT_DATE_SPOS,
-                'CLASSE' => $rawIdentity->IDT_CLASSEP,
-                'DATE_CLASSE' => $rawIdentity->IDT_DATE_CLASSEP,
+                'IDT_MATAG' => $rawIdentity->IDT_MATAG ?? null,
+                'NOM' => $rawIdentity->IDT_NOMAG ?? null,
+                'PRENOM' => $rawIdentity->IDT_PRNAG ?? null,
+                'POSTE' => $posteLabel ?? null,
+                'SOUS_POSTE' => $sousPosteLabel ?? null,
+                'BANQUE' => $bankLabel ?? null,
+                'RIB' => $rawIdentity->RIB ?? null,
+                'CATEGORIE' => $rawIdentity->IDT_CATEGORIE ?? null,
+                'ECHELLE' => $rawIdentity->GRP_CATEG ?? null,
+                'ECHELON' => $rawIdentity->IDT_CHO_CODE ?? null,
+                'DATE_ECHELON' => $rawIdentity->IDT_DATE_CHO ?? null,
+                'DATE_CATEGORIE' => $rawIdentity->IDT_DATE_CAT ?? null,
+                'DATE_POSTE' => $rawIdentity->IDT_DATE_POS ?? null,
+                'DATE_SOUS_POSTE' => $rawIdentity->IDT_DATE_SPOS ?? null,
+                'CLASSE' => $rawIdentity->IDT_CLASSEP ?? null,
+                'DATE_CLASSE' => $rawIdentity->IDT_DATE_CLASSEP ?? null,
                 'SEXE' => $gender,
                 'NOMBRE_ENFANTS' => $nbrEnfants,
-                'IDENTIFIANT_UNIQUE' => $rawIdentity->IDT_MATAS,
-                'EMPLOI' => $emploiLabel,
-                'FONCTION' => $fonctionLabel,
+                'IDENTIFIANT_UNIQUE' => $rawIdentity->IDT_MATAS ?? null,
+                'EMPLOI' => $emploiLabel ?? null,
+                'FONCTION' => $fonctionLabel ?? null,
             ],
             'gains_fixe' => $gains_fixe,
             'gains_variable' => $gains_variable,
