@@ -20,8 +20,7 @@ class FicheSalaireQuery
                 'i.IND_DSG as ind_dsg',
                 'm.MVP_MNT as mvp_mnt',
                 'm.SENS as sens',
-                'i.IND_TYPE as ind_type',
-                'i.TP_PAIE as tp_paie'
+                'i.IND_TYPE as ind_type'
             )
             ->where('m.IDT_MATAG', $idt_matag)
             ->where('m.ANN_AN', $annee)
