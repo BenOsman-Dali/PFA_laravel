@@ -17,26 +17,21 @@ class FicheIdentiteQuery
             return null;
         }
 
-        // Use optional to avoid errors if no matching data
-        $posteLabel = optional(DB::connection('oracle')->table('GRH_OCT.POS')
-            ->where('POS_CODE', $rawIdentity->idt_pos_code)
-            ->first())->pos_dsg; // <--- lowercase pos_dsg because Oracle returns lowercase keys by default
-        
-        $sousPosteLabel = optional(DB::connection('oracle')->table('GRH_OCT.SOUPOS')
-            ->where('SPS_CODE', $rawIdentity->idt_spos_code)
-            ->first())->sps_dsg; // <--- lowercase sps_dsg
+        // Cast the results to array and use UPPERCASE keys
+        $posteRow = DB::connection('oracle')->table('GRH_OCT.POS')->where('POS_CODE', $rawIdentity->idt_pos_code)->first();
+        $posteLabel = $posteRow ? (array) $posteRow['POS_DSG'] ?? null : null;
 
-        $bankLabel = optional(DB::connection('oracle')->table('GRH_OCT.BANQUE')
-            ->where('BNQ_CODE', $rawIdentity->idt_bnk)
-            ->first())->bnq_dsg; // <--- lowercase bnq_dsg
+        $sousPosteRow = DB::connection('oracle')->table('GRH_OCT.SOUPOS')->where('SPS_CODE', $rawIdentity->idt_spos_code)->first();
+        $sousPosteLabel = $sousPosteRow ? (array) $sousPosteRow['SPS_DSG'] ?? null : null;
 
-        $emploiLabel = optional(DB::connection('oracle')->table('GRH_OCT.EMPLOI_DT')
-            ->where('EMP_CODE', $rawIdentity->idt_emp_code)
-            ->first())->emp_dsg; // <--- lowercase emp_dsg
+        $bankRow = DB::connection('oracle')->table('GRH_OCT.BANQUE')->where('BNQ_CODE', $rawIdentity->idt_bnk)->first();
+        $bankLabel = $bankRow ? (array) $bankRow['BNQ_DSG'] ?? null : null;
 
-        $fonctionLabel = optional(DB::connection('oracle')->table('GRH_OCT.FONCTION_DT')
-            ->where('FON_CODE', $rawIdentity->idt_fon_code)
-            ->first())->fon_dsg; // <--- lowercase fon_dsg
+        $emploiRow = DB::connection('oracle')->table('GRH_OCT.EMPLOI_DT')->where('EMP_CODE', $rawIdentity->idt_emp_code)->first();
+        $emploiLabel = $emploiRow ? (array) $emploiRow['EMP_DSG'] ?? null : null;
+
+        $fonctionRow = DB::connection('oracle')->table('GRH_OCT.FONCTION_DT')->where('FON_CODE', $rawIdentity->idt_fon_code)->first();
+        $fonctionLabel = $fonctionRow ? (array) $fonctionRow['FON_DSG'] ?? null : null;
 
         $gender = ($rawIdentity->idt_sxage == 1) ? 'M' : 'F';
 
@@ -44,10 +39,10 @@ class FicheIdentiteQuery
             'IDT_MATAG' => $rawIdentity->idt_matag,
             'NOM' => $rawIdentity->idt_nomag,
             'PRENOM' => $rawIdentity->idt_prnag,
-            'POSTE' => $posteLabel,  // May stay null
-            'SOUS_POSTE' => $sousPosteLabel,
+            'POSTE' => $posteLabel['POS_DSG'] ?? null,
+            'SOUS_POSTE' => $sousPosteLabel['SPS_DSG'] ?? null,
             'SERVICE' => null,
-            'BANQUE' => $bankLabel,  // Should now return "U.B.C.I"
+            'BANQUE' => $bankLabel['BNQ_DSG'] ?? null,
             'RIB' => $rawIdentity->rib,
             'CATEGORIE' => $rawIdentity->idt_categorie,
             'ECHELLE' => $rawIdentity->grp_categ,
@@ -61,8 +56,8 @@ class FicheIdentiteQuery
             'SEXE' => $gender,
             'NOMBRE_ENFANTS' => 0,
             'IDENTIFIANT_UNIQUE' => $rawIdentity->idt_matas,
-            'EMPLOI' => $emploiLabel,
-            'FONCTION' => $fonctionLabel, // Should now return "SOUS-DIRECTEUR"
+            'EMPLOI' => $emploiLabel['EMP_DSG'] ?? null,
+            'FONCTION' => $fonctionLabel['FON_DSG'] ?? null,
         ];
     }
 }
