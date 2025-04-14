@@ -25,10 +25,8 @@ class FicheIdentiteQuery
         $sousPosteLabel = optional(DB::connection('oracle')->table('GRH_OCT.SOUPOS')
             ->where('SPS_CODE', $rawIdentity->idt_spos_code)
             ->first())->sps_dsg; // <--- lowercase sps_dsg
+            $bankLabel = optional(DB::connection('oracle')->table('GRH_OCT.BANQUE')->where('BNQ_CODE', $rawIdentity->IDT_BNK)->first())->BNQ_DSG;
 
-        $bankLabel = optional(DB::connection('oracle')->table('GRH_OCT.BANQUE')
-            ->where('BNQ_CODE', $rawIdentity->idt_bnk)
-            ->first())->bnq_dsg; // <--- lowercase bnq_dsg
 
         $emploiLabel = optional(DB::connection('oracle')->table('GRH_OCT.EMPLOI_DT')
             ->where('EMP_CODE', $rawIdentity->idt_emp_code)
