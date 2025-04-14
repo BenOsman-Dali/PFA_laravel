@@ -13,20 +13,23 @@ class FichePaieQuery
         $annee = $args['annee'];
         $mois = $args['mois'];
 
-        // Fetch Identity
-        $rawIdentity = IdTagent::select(
-            'IDT_MATAG', 'IDT_NOMAG', 'IDT_PRNAG', 'IDT_FON_CODE', 
-            'IDT_POS_CODE', 'IDT_SPOS_CODE', 'IDT_BNK', 'RIB', 
-            'IDT_CATEGORIE', 'GRP_CATEG', 'IDT_CHO_CODE', 'IDT_DATE_CHO',
-            'IDT_DATE_CAT', 'IDT_DATE_POS', 'IDT_DATE_SPOS', 'IDT_CLASSEP',
-            'IDT_DATE_CLASSEP', 'IDT_SXAGE', 'IDT_MATAS', 'IDT_EMP_CODE'
-        )->where('IDT_MATAG', (int) $idt_matag)->first();
+        // 🚀 Correct Fetch Identity
+        $rawIdentity = DB::connection('oracle')->table('GRH_OCT.IDTAGENT')
+            ->select(
+                'IDT_MATAG', 'IDT_NOMAG', 'IDT_PRNAG', 'IDT_FON_CODE', 
+                'IDT_POS_CODE', 'IDT_SPOS_CODE', 'IDT_BNK', 'RIB', 
+                'IDT_CATEGORIE', 'GRP_CATEG', 'IDT_CHO_CODE', 'IDT_DATE_CHO',
+                'IDT_DATE_CAT', 'IDT_DATE_POS', 'IDT_DATE_SPOS', 'IDT_CLASSEP',
+                'IDT_DATE_CLASSEP', 'IDT_SXAGE', 'IDT_MATAS', 'IDT_EMP_CODE'
+            )
+            ->where('IDT_MATAG', (int) $idt_matag)
+            ->first();
 
         if (!$rawIdentity) {
             return null;
         }
 
-        // Join to get labels
+        // 🚀 Joins to get labels
         $posteLabel = $rawIdentity->IDT_POS_CODE 
             ? DB::connection('oracle')->table('GRH_OCT.POS')
                 ->where('POS_CODE', $rawIdentity->IDT_POS_CODE)
@@ -57,18 +60,25 @@ class FichePaieQuery
                 ->value('FON_DSG')
             : null;
 
-        // Gender Mapping
-        $gender = $rawIdentity->IDT_SXAGE == 1 ? 'M' : 'F';
+        // 🚀 Correct Gender Mapping
+        $gender = null;
+        if ($rawIdentity->IDT_SXAGE !== null) {
+            if ($rawIdentity->IDT_SXAGE == 1) {
+                $gender = 'M';  // Male
+            } elseif ($rawIdentity->IDT_SXAGE == 0) {
+                $gender = 'F';  // Female
+            }
+        }
 
-        // Fetch Nombre d’Enfants
+        // 🚀 Correct Fetch Nombre d’Enfants
         $nbrEnfants = DB::connection('oracle')
             ->table('GRH_OCT.PAIE_MOIS')
             ->where('IDT_MATAG', $idt_matag)
-            ->where('ANNEE', 2025)
-            ->where('MOIS', 3)
+            ->where('ANNEE', $annee)
+            ->where('NMM_CODE', $mois)
             ->value('NBR_ENF_ALLOC') ?? 0;
 
-        // Fetch Salary Data (Gains and Retenues)
+        // 🚀 Fetch Salary Data (Gains and Retenues)
         $salaryData = DB::connection('oracle')
             ->table('GRH_OCT.MVTPAIE as m')
             ->join('GRH_OCT.INDEM as i', 'm.IND_CODE', '=', 'i.IND_CODE')
