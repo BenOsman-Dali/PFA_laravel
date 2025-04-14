@@ -11,3 +11,12 @@ Route::get('test-oracle', function () {
     dd($param);
 });
 
+Route::post('/upload-certificat', function (Request $request) {
+    if ($request->hasFile('file')) {
+        $file = $request->file('file');
+        $fileName = time().'_'.$file->getClientOriginalName();
+        $file->move(public_path('certificats'), $fileName);
+        return response()->json(['path' => 'certificats/' . $fileName]);
+    }
+    return response()->json(['error' => 'No file uploaded'], 400);
+});
