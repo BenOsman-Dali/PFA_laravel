@@ -3,7 +3,6 @@
 namespace App\GraphQL\Queries;
 
 use Illuminate\Support\Facades\DB;
-use App\Models\IdTagent;
 
 class FichePaieQuery
 {
@@ -15,57 +14,54 @@ class FichePaieQuery
 
         // Fetch Identity
         $rawIdentity = DB::connection('oracle')
-        ->table('GRH_OCT.IDTAGENT')
-        ->select(
-            'IDT_MATAG', 
-            'IDT_NOMAG', 
-            'IDT_PRNAG', 
-            'IDT_FON_CODE', 
-            'IDT_POS_CODE', 
-            'IDT_SPOS_CODE', 
-            'IDT_BNK', 
-            'RIB', 
-            'IDT_CATEGORIE', 
-            'GRP_CATEG', 
-            'IDT_CHO_CODE', 
-            'IDT_DATE_CHO',
-            'IDT_DATE_CAT', 
-            'IDT_DATE_POS', 
-            'IDT_DATE_SPOS', 
-            'IDT_CLASSEP',
-            'IDT_DATE_CLASSEP', 
-            'IDT_SXAGE', 
-            'IDT_MATAS', 
-            'IDT_EMP_CODE'
-        )
-        ->where('IDT_MATAG', (int) $idt_matag)
-        ->first();
-    
+            ->table('GRH_OCT.IDTAGENT')
+            ->select(
+                'IDT_MATAG', 'IDT_NOMAG', 'IDT_PRNAG', 'IDT_FON_CODE', 
+                'IDT_POS_CODE', 'IDT_SPOS_CODE', 'IDT_BNK', 'RIB', 
+                'IDT_CATEGORIE', 'GRP_CATEG', 'IDT_CHO_CODE', 'IDT_DATE_CHO',
+                'IDT_DATE_CAT', 'IDT_DATE_POS', 'IDT_DATE_SPOS', 'IDT_CLASSEP',
+                'IDT_DATE_CLASSEP', 'IDT_SXAGE', 'IDT_MATAS', 'IDT_EMP_CODE'
+            )
+            ->where('IDT_MATAG', (int) $idt_matag)
+            ->first();
+
         if (!$rawIdentity) {
             return null;
         }
 
-        // Safe access with null checks
-        $posteLabel = optional(DB::connection('oracle')->table('GRH_OCT.POS')->where('POS_CODE', $rawIdentity->IDT_POS_CODE)->first())->POS_DSG;
-        $sousPosteLabel = $rawIdentity->IDT_SPOS_CODE 
-            ? optional(DB::connection('oracle')->table('GRH_OCT.SOUPOS')->where('SPOS_CODE', $rawIdentity->IDT_SPOS_CODE)->first())->SPOS_DSG 
+        // Safe Access
+        $posteLabel = $rawIdentity->IDT_POS_CODE 
+            ? optional(DB::connection('oracle')->table('GRH_OCT.POS')->where('POS_CODE', $rawIdentity->IDT_POS_CODE)->first())->POS_DSG
             : null;
-        $bankLabel = optional(DB::connection('oracle')->table('GRH_OCT.BANQUE')->where('BNQ_CODE', $rawIdentity->IDT_BNK)->first())->BNQ_DSG;
-        $emploiLabel = optional(DB::connection('oracle')->table('GRH_OCT.EMPLOI_DT')->where('EMP_CODE', $rawIdentity->IDT_EMP_CODE)->first())->EMP_DSG;
-        $fonctionLabel = optional(DB::connection('oracle')->table('GRH_OCT.FONCTION_DT')->where('FON_CODE', $rawIdentity->IDT_FON_CODE)->first())->FON_DSG;
 
-        // Gender Mapping
+        $sousPosteLabel = $rawIdentity->IDT_SPOS_CODE 
+            ? optional(DB::connection('oracle')->table('GRH_OCT.SOUPOS')->where('SPOS_CODE', $rawIdentity->IDT_SPOS_CODE)->first())->SPOS_DSG
+            : null;
+
+        $bankLabel = $rawIdentity->IDT_BNK 
+            ? optional(DB::connection('oracle')->table('GRH_OCT.BANQUE')->where('BNQ_CODE', $rawIdentity->IDT_BNK)->first())->BNQ_DSG
+            : null;
+
+        $emploiLabel = $rawIdentity->IDT_EMP_CODE 
+            ? optional(DB::connection('oracle')->table('GRH_OCT.EMPLOI_DT')->where('EMP_CODE', $rawIdentity->IDT_EMP_CODE)->first())->EMP_DSG
+            : null;
+
+        $fonctionLabel = $rawIdentity->IDT_FON_CODE 
+            ? optional(DB::connection('oracle')->table('GRH_OCT.FONCTION_DT')->where('FON_CODE', $rawIdentity->IDT_FON_CODE)->first())->FON_DSG
+            : null;
+
+        // Gender Mapping (corrected)
         $gender = $rawIdentity->IDT_SXAGE == 1 ? 'M' : 'F';
 
-        // Fetch Nombre d’Enfants
+        // Fetch Nombre d'Enfants
         $nbrEnfants = DB::connection('oracle')
             ->table('GRH_OCT.PAIE_MOIS')
             ->where('IDT_MATAG', $idt_matag)
-            ->where('ANNEE', 2025)
-            ->where('MOIS', 3)
+            ->where('ANNEE', $annee)
+            ->where('MOIS', $mois)
             ->value('NBR_ENF_ALLOC') ?? 0;
 
-        // Fetch Salary Data (Gains and Retenues)
+        // Fetch Salary Data
         $salaryData = DB::connection('oracle')
             ->table('GRH_OCT.MVTPAIE as m')
             ->join('GRH_OCT.INDEM as i', 'm.IND_CODE', '=', 'i.IND_CODE')
