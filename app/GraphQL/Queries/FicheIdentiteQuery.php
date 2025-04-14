@@ -18,25 +18,11 @@ class FicheIdentiteQuery
         }
 
         // Use optional to avoid errors if no matching data
-        $posteLabel = optional(DB::connection('oracle')->table('GRH_OCT.POS')
-            ->where('POS_CODE', $rawIdentity->idt_pos_code)
-            ->first())->pos_dsg; // <--- lowercase pos_dsg because Oracle returns lowercase keys by default
-        
-        $sousPosteLabel = optional(DB::connection('oracle')->table('GRH_OCT.SOUPOS')
-            ->where('SPS_CODE', $rawIdentity->idt_spos_code)
-            ->first())->sps_dsg; // <--- lowercase sps_dsg
-
-        $bankLabel = optional(DB::connection('oracle')->table('GRH_OCT.BANQUE')
-            ->where('BNQ_CODE', $rawIdentity->idt_bnk)
-            ->first())->bnq_dsg; // <--- lowercase bnq_dsg
-
-        $emploiLabel = optional(DB::connection('oracle')->table('GRH_OCT.EMPLOI_DT')
-            ->where('EMP_CODE', $rawIdentity->idt_emp_code)
-            ->first())->emp_dsg; // <--- lowercase emp_dsg
-
-        $fonctionLabel = optional(DB::connection('oracle')->table('GRH_OCT.FONCTION_DT')
-            ->where('FON_CODE', $rawIdentity->idt_fon_code)
-            ->first())->fon_dsg; // <--- lowercase fon_dsg
+        $posteLabel = optional(DB::connection('oracle')->table('GRH_OCT.POS')->where('POS_CODE', $rawIdentity->idt_pos_code)->first())->POS_DSG;
+$sousPosteLabel = optional(DB::connection('oracle')->table('GRH_OCT.SOUPOS')->where('SPS_CODE', $rawIdentity->idt_spos_code)->first())->SPS_DSG;
+$bankLabel = optional(DB::connection('oracle')->table('GRH_OCT.BANQUE')->where('BNQ_CODE', $rawIdentity->idt_bnk)->first())->BNQ_DSG;
+$emploiLabel = optional(DB::connection('oracle')->table('GRH_OCT.EMPLOI_DT')->where('EMP_CODE', $rawIdentity->idt_emp_code)->first())->EMP_DSG;
+$fonctionLabel = optional(DB::connection('oracle')->table('GRH_OCT.FONCTION_DT')->where('FON_CODE', $rawIdentity->idt_fon_code)->first())->FON_DSG;
 
         $gender = ($rawIdentity->idt_sxage == 1) ? 'M' : 'F';
 
