@@ -23,7 +23,7 @@ class FicheIdentiteQuery
         $emploiLabel = optional(DB::connection('oracle')->table('GRH_OCT.EMPLOI_DT')->where('EMP_CODE', $rawIdentity->IDT_EMP_CODE)->first())->EMP_DSG;
         $fonctionLabel = optional(DB::connection('oracle')->table('GRH_OCT.FONCTION_DT')->where('FON_CODE', $rawIdentity->IDT_FON_CODE)->first())->FON_DSG;
 
-        $gender = ($rawIdentity->IDT_SXAGE == 1) ? 'M' : 'F';
+        $gender = ($rawIdentity->IDT_SXAGE == 0) ? 'M' : 'F';
 
         return [
             'IDT_MATAG' => $rawIdentity->IDT_MATAG,
