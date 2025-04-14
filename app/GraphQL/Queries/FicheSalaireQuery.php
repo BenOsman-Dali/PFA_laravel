@@ -20,7 +20,7 @@ class FicheSalaireQuery
                 'i.IND_DSG as ind_dsg',
                 'm.MVP_MNT as mvp_mnt',
                 'm.SENS as sens',
-                'i.IND_TYPE as ind_type'
+                'i.FAMILLE as famille'   // <--- use FAMILLE instead of IND_TYPE
             )
             ->where('m.IDT_MATAG', $idt_matag)
             ->where('m.ANN_AN', $annee)
@@ -28,10 +28,10 @@ class FicheSalaireQuery
             ->whereNotNull('m.MVP_MNT')
             ->get();
 
-        $gains_fixe = $salaryData->filter(fn($r) => $r->sens == 1 && $r->ind_type == 0)->values();
-        $gains_variable = $salaryData->filter(fn($r) => $r->sens == 1 && $r->ind_type == 1)->values();
-        $retenues_fixe = $salaryData->filter(fn($r) => $r->sens == 2 && $r->ind_type == 0)->values();
-        $retenues_variable = $salaryData->filter(fn($r) => $r->sens == 2 && $r->ind_type == 1)->values();
+        $gains_fixe = $salaryData->filter(fn($r) => $r->sens == 1 && in_array($r->famille, [1, 2, 3, 4, 5]))->values();
+        $gains_variable = $salaryData->filter(fn($r) => $r->sens == 1 && !in_array($r->famille, [1, 2, 3, 4, 5]))->values();
+        $retenues_fixe = $salaryData->filter(fn($r) => $r->sens == 2 && in_array($r->famille, [1, 2, 3, 4, 5]))->values();
+        $retenues_variable = $salaryData->filter(fn($r) => $r->sens == 2 && !in_array($r->famille, [1, 2, 3, 4, 5]))->values();
 
         $salaire_brut = optional($salaryData->firstWhere('ind_code', 99999))->mvp_mnt ?? 0;
         $net_a_payer = optional($salaryData->firstWhere('ind_code', 999999))->mvp_mnt ?? 0;
