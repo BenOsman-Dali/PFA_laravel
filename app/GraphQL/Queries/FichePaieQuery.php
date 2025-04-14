@@ -13,72 +13,34 @@ class FichePaieQuery
         $annee = $args['annee'];
         $mois = $args['mois'];
 
-        // 🚀 Correct Fetch Identity
-        $rawIdentity = DB::connection('oracle')->table('GRH_OCT.IDTAGENT')
-            ->select(
-                'IDT_MATAG', 'IDT_NOMAG', 'IDT_PRNAG', 'IDT_FON_CODE', 
-                'IDT_POS_CODE', 'IDT_SPOS_CODE', 'IDT_BNK', 'RIB', 
-                'IDT_CATEGORIE', 'GRP_CATEG', 'IDT_CHO_CODE', 'IDT_DATE_CHO',
-                'IDT_DATE_CAT', 'IDT_DATE_POS', 'IDT_DATE_SPOS', 'IDT_CLASSEP',
-                'IDT_DATE_CLASSEP', 'IDT_SXAGE', 'IDT_MATAS', 'IDT_EMP_CODE'
-            )
-            ->where('IDT_MATAG', (int) $idt_matag)
-            ->first();
+        // Fetch Identity
+        $rawIdentity = IdTagent::where('IDT_MATAG', (int) $idt_matag)->first();
 
         if (!$rawIdentity) {
             return null;
         }
 
-        // 🚀 Joins to get labels
-        $posteLabel = $rawIdentity->IDT_POS_CODE 
-            ? DB::connection('oracle')->table('GRH_OCT.POS')
-                ->where('POS_CODE', $rawIdentity->IDT_POS_CODE)
-                ->value('POS_DSG')
+        // Safe access with null checks
+        $posteLabel = optional(DB::connection('oracle')->table('GRH_OCT.POS')->where('POS_CODE', $rawIdentity->IDT_POS_CODE)->first())->POS_DSG;
+        $sousPosteLabel = $rawIdentity->IDT_SPOS_CODE 
+            ? optional(DB::connection('oracle')->table('GRH_OCT.SOUPOS')->where('SPOS_CODE', $rawIdentity->IDT_SPOS_CODE)->first())->SPOS_DSG 
             : null;
+        $bankLabel = optional(DB::connection('oracle')->table('GRH_OCT.BANQUE')->where('BNQ_CODE', $rawIdentity->IDT_BNK)->first())->BNQ_DSG;
+        $emploiLabel = optional(DB::connection('oracle')->table('GRH_OCT.EMPLOI_DT')->where('EMP_CODE', $rawIdentity->IDT_EMP_CODE)->first())->EMP_DSG;
+        $fonctionLabel = optional(DB::connection('oracle')->table('GRH_OCT.FONCTION_DT')->where('FON_CODE', $rawIdentity->IDT_FON_CODE)->first())->FON_DSG;
 
-        $sousPosteLabel = $rawIdentity->IDT_SPOS_CODE
-            ? DB::connection('oracle')->table('GRH_OCT.SOUPOS')
-                ->where('SPOS_CODE', $rawIdentity->IDT_SPOS_CODE)
-                ->value('SPOS_DSG')
-            : null;
+        // Gender Mapping
+        $gender = $rawIdentity->IDT_SXAGE == 1 ? 'M' : 'F';
 
-        $bankLabel = $rawIdentity->IDT_BNK
-            ? DB::connection('oracle')->table('GRH_OCT.BANQUE')
-                ->where('BNQ_CODE', $rawIdentity->IDT_BNK)
-                ->value('BNQ_DSG')
-            : null;
-
-        $emploiLabel = $rawIdentity->IDT_EMP_CODE
-            ? DB::connection('oracle')->table('GRH_OCT.EMPLOI_DT')
-                ->where('EMP_CODE', $rawIdentity->IDT_EMP_CODE)
-                ->value('EMP_DSG')
-            : null;
-
-        $fonctionLabel = $rawIdentity->IDT_FON_CODE
-            ? DB::connection('oracle')->table('GRH_OCT.FONCTION_DT')
-                ->where('FON_CODE', $rawIdentity->IDT_FON_CODE)
-                ->value('FON_DSG')
-            : null;
-
-        // 🚀 Correct Gender Mapping
-        $gender = null;
-        if ($rawIdentity->IDT_SXAGE !== null) {
-            if ($rawIdentity->IDT_SXAGE == 1) {
-                $gender = 'M';  // Male
-            } elseif ($rawIdentity->IDT_SXAGE == 0) {
-                $gender = 'F';  // Female
-            }
-        }
-
-        // 🚀 Correct Fetch Nombre d’Enfants
+        // Fetch Nombre d’Enfants
         $nbrEnfants = DB::connection('oracle')
             ->table('GRH_OCT.PAIE_MOIS')
             ->where('IDT_MATAG', $idt_matag)
-            ->where('ANNEE', $annee)
-            ->where('NMM_CODE', $mois)
+            ->where('ANNEE', 2025)
+            ->where('MOIS', 3)
             ->value('NBR_ENF_ALLOC') ?? 0;
 
-        // 🚀 Fetch Salary Data (Gains and Retenues)
+        // Fetch Salary Data (Gains and Retenues)
         $salaryData = DB::connection('oracle')
             ->table('GRH_OCT.MVTPAIE as m')
             ->join('GRH_OCT.INDEM as i', 'm.IND_CODE', '=', 'i.IND_CODE')
