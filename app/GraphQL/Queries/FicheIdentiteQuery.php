@@ -47,10 +47,10 @@ class FicheIdentiteQuery
             'IDT_MATAG' => $rawIdentity->idt_matag,
             'NOM' => $rawIdentity->idt_nomag,
             'PRENOM' => $rawIdentity->idt_prnag,
-            'POSTE' => $posteLabel,  // May stay null
+            'POSTE' => $posteLabel, 
             'SOUS_POSTE' => $sousPosteLabel,
             'SERVICE' => null,
-            'BANQUE' => $bankLabel,  // Should now return "U.B.C.I"
+            'BANQUE' => $bankLabel, 
             'RIB' => $rawIdentity->rib,
             'CATEGORIE' => $rawIdentity->idt_categorie,
             'ECHELLE' => $rawIdentity->grp_categ,
@@ -65,7 +65,7 @@ class FicheIdentiteQuery
             'NOMBRE_ENFANTS' => 0,
             'IDENTIFIANT_UNIQUE' => $rawIdentity->idt_matas,
             'EMPLOI' => $emploiLabel,
-            'FONCTION' => $fonctionLabel, // Should now return "SOUS-DIRECTEUR"
+            'FONCTION' => $fonctionLabel, 
         ];
     }
 }
