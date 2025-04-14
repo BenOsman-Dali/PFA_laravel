@@ -30,6 +30,10 @@ type Query {
 
     testMvtPaie(idt_matag: String!): [TestMvtPaieItem] @field(resolver: "App\\GraphQL\\Queries\\TestMvtPaieQuery@resolve")
 
+    ficheIdentite(idt_matag: String!): FicheIdentite @field(resolver: "App\\GraphQL\\Queries\\FicheIdentiteQuery@resolve")
+
+    ficheSalaire(idt_matag: String!, mois: Int!, annee: Int!): FicheSalaireGrouped @field(resolver: "App\\GraphQL\\Queries\\FicheSalaireQuery@resolve")
+
 }
 
 type TestMvtPaieItem {
@@ -75,8 +79,7 @@ type FichePaieItem {
   tp_paie: String
 }
 
-type FichePaieGrouped {
-  identity: FicheIdentite
+type FicheSalaireGrouped {
   gains_fixe: [FichePaieItem!]!
   gains_variable: [FichePaieItem!]!
   retenues_fixe: [FichePaieItem!]!
