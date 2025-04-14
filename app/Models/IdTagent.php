@@ -6,11 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class IdTagent extends Model
 {
-    protected $connection = 'oracle'; 
-    protected $table = 'GRH_OCT.IDTAGENT'; 
-    protected $primaryKey = 'IDT_MATAG'; 
+    protected $connection = 'oracle'; // OK
+    protected $table = 'IDTAGENT';    // REMOVE GRH_OCT. (this is schema, not table)
+    protected $primaryKey = 'IDT_MATAG';
     public $incrementing = false;
-    public $timestamps = false; // Very important if you don't have created_at, updated_at
+    public $timestamps = false; // Add this for Oracle tables (you don't have created_at/updated_at)
 
     protected $fillable = [
         'IDT_MATAG',
@@ -32,6 +32,6 @@ class IdTagent extends Model
         'IDT_DATE_CLASSEP',
         'IDT_SXAGE',
         'IDT_MATAS',
-        'IDT_EMP_CODE'
+        'IDT_EMP_CODE',
     ];
 }
