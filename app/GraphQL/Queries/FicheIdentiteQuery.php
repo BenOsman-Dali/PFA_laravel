@@ -25,16 +25,21 @@ class FicheIdentiteQuery
         $sousPosteLabel = optional(DB::connection('oracle')->table('GRH_OCT.SOUPOS')
             ->where('SPS_CODE', $rawIdentity->idt_spos_code)
             ->first())->sps_dsg; // <--- lowercase sps_dsg
-            $bankLabel = optional(DB::connection('oracle')->table('GRH_OCT.BANQUE')->where('BNQ_CODE', $rawIdentity->IDT_BNK)->first())->BNQ_DSG;
-
+            $bankLabel = $rawIdentity?->IDT_BNK 
+            ? DB::connection('oracle')->table('GRH_OCT.BANQUE')
+                ->where('BNQ_CODE', $rawIdentity->IDT_BNK)
+                ->value('BNQ_DSG')
+            : null;
 
         $emploiLabel = optional(DB::connection('oracle')->table('GRH_OCT.EMPLOI_DT')
             ->where('EMP_CODE', $rawIdentity->idt_emp_code)
             ->first())->emp_dsg; // <--- lowercase emp_dsg
 
-        $fonctionLabel = optional(DB::connection('oracle')->table('GRH_OCT.FONCTION_DT')
-            ->where('FON_CODE', $rawIdentity->idt_fon_code)
-            ->first())->fon_dsg; // <--- lowercase fon_dsg
+            $fonctionLabel = $rawIdentity?->IDT_FON_CODE 
+            ? DB::connection('oracle')->table('GRH_OCT.FONCTION_DT')
+                ->where('FON_CODE', $rawIdentity->IDT_FON_CODE)
+                ->value('FON_DSG')
+            : null;
 
         $gender = ($rawIdentity->idt_sxage == 1) ? 'M' : 'F';
 
