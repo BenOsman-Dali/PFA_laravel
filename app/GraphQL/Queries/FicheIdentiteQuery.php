@@ -20,13 +20,17 @@ class FicheIdentiteQuery
             return null;
         }
 
-        // Log important fields before fetching
-        Log::debug('Agent fields', [
-            'idt_bnk' => $rawIdentity->idt_bnk,
-            'idt_fon_code' => $rawIdentity->idt_fon_code,
-            'idt_pos_code' => $rawIdentity->idt_pos_code,
-            'idt_spos_code' => $rawIdentity->idt_spos_code,
-        ]);
+        // Fetch children names
+        $children = DB::connection('oracle')->table('GRH_OCT.ENFANT')
+            ->select('ENF_PRN')
+            ->where('IDT_MATAG', (string) $rawIdentity->idt_matag)
+            ->get()
+            ->pluck('ENF_PRN')
+            ->filter()
+            ->values()
+            ->toArray();
+
+        $numberOfChildren = count($children);
 
         // Fetch labels
         $posteLabel = optional(DB::connection('oracle')->table('GRH_OCT.POS')
@@ -37,44 +41,21 @@ class FicheIdentiteQuery
             ->where('SPS_CODE', $rawIdentity->idt_spos_code)
             ->first())->sps_dsg;
 
-        // Fetch Banque correctly (with BNQ_DSG, uppercase)
         $bankLabel = $rawIdentity?->idt_bnk
-        ? DB::connection('oracle')->table('GRH_OCT.BANQUE')
-            ->where('BNQ_CODE', (string) $rawIdentity->idt_bnk) // 👈 force cast to string
-            ->value('BNQ_DSG')
-        : null;
-    
-
-        // Log result banque
-        Log::debug('Fetched bank label', ['bankLabel' => $bankLabel]);
+            ? DB::connection('oracle')->table('GRH_OCT.BANQUE')
+                ->where('BNQ_CODE', (string) $rawIdentity->idt_bnk)
+                ->value('BNQ_DSG')
+            : null;
 
         $emploiLabel = optional(DB::connection('oracle')->table('GRH_OCT.EMPLOI_DT')
             ->where('EMP_CODE', $rawIdentity->idt_emp_code)
             ->first())->emp_dsg;
 
-        // Fetch Fonction correctly (with FON_DSG, uppercase)
         $fonctionLabel = $rawIdentity?->idt_fon_code
-        ? DB::connection('oracle')->table('GRH_OCT.FONCTION_DT')
-            ->where('FON_CODE', (string) $rawIdentity->idt_fon_code) // 👈 force cast to string
-            ->value('FON_DSG')
-        : null;
-    
-
-        // Log result fonction
-        Log::debug('Fetched fonction label', ['fonctionLabel' => $fonctionLabel]);
-        // Log full raw agent object
-Log::debug('Raw Agent Identity Object:', (array) $rawIdentity);
-
-// Log each field separately
-Log::debug('IDT_MATAG:', [$rawIdentity?->idt_matag]);
-Log::debug('IDT_BNK:', [$rawIdentity?->IDT_BNK]);
-Log::debug('idt_bnk:', [$rawIdentity?->idt_bnk]);
-Log::debug('IDT_FON_CODE:', [$rawIdentity?->IDT_FON_CODE]);
-Log::debug('idt_fon_code:', [$rawIdentity?->idt_fon_code]);
-
-// Log attributes array manually
-Log::debug('Attributes array:', $rawIdentity?->getAttributes() ?? []);
-
+            ? DB::connection('oracle')->table('GRH_OCT.FONCTION_DT')
+                ->where('FON_CODE', (string) $rawIdentity->idt_fon_code)
+                ->value('FON_DSG')
+            : null;
 
         $gender = ($rawIdentity->idt_sxage == 1) ? 'M' : 'F';
 
@@ -97,7 +78,8 @@ Log::debug('Attributes array:', $rawIdentity?->getAttributes() ?? []);
             'CLASSE' => $rawIdentity->idt_classep,
             'DATE_CLASSE' => $rawIdentity->idt_date_classep,
             'SEXE' => $gender,
-            'NOMBRE_ENFANTS' => 0,
+            'NOMBRE_ENFANTS' => $numberOfChildren,   // updated
+            'ENFANTS_LISTE' => $children,             // added
             'IDENTIFIANT_UNIQUE' => $rawIdentity->idt_matas,
             'EMPLOI' => $emploiLabel,
             'FONCTION' => $fonctionLabel,
