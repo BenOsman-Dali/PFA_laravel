@@ -27,7 +27,7 @@ class FicheIdentiteQuery
             ->first())->sps_dsg; // <--- lowercase sps_dsg
             $bankLabel = $rawIdentity?->IDT_BNK 
             ? DB::connection('oracle')->table('GRH_OCT.BANQUE')
-                ->where('BNQ_CODE', $rawIdentity->IDT_BNK)
+                ->where('BNQ_CODE', $rawIdentity->idt_bnk)
                 ->value('BNQ_DSG')
             : null;
 
