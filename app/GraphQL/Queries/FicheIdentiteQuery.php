@@ -39,10 +39,11 @@ class FicheIdentiteQuery
 
         // Fetch Banque correctly (with BNQ_DSG, uppercase)
         $bankLabel = $rawIdentity?->idt_bnk
-            ? DB::connection('oracle')->table('GRH_OCT.BANQUE')
-                ->where('BNQ_CODE', $rawIdentity->idt_bnk)
-                ->value('BNQ_DSG')
-            : null;
+        ? DB::connection('oracle')->table('GRH_OCT.BANQUE')
+            ->where('BNQ_CODE', (string) $rawIdentity->idt_bnk) // 👈 force cast to string
+            ->value('BNQ_DSG')
+        : null;
+    
 
         // Log result banque
         Log::debug('Fetched bank label', ['bankLabel' => $bankLabel]);
@@ -53,10 +54,11 @@ class FicheIdentiteQuery
 
         // Fetch Fonction correctly (with FON_DSG, uppercase)
         $fonctionLabel = $rawIdentity?->idt_fon_code
-            ? DB::connection('oracle')->table('GRH_OCT.FONCTION_DT')
-                ->where('FON_CODE', $rawIdentity->idt_fon_code)
-                ->value('FON_DSG')
-            : null;
+        ? DB::connection('oracle')->table('GRH_OCT.FONCTION_DT')
+            ->where('FON_CODE', (string) $rawIdentity->idt_fon_code) // 👈 force cast to string
+            ->value('FON_DSG')
+        : null;
+    
 
         // Log result fonction
         Log::debug('Fetched fonction label', ['fonctionLabel' => $fonctionLabel]);
