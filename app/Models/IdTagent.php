@@ -42,4 +42,15 @@ class IdTagent extends Model
     protected $casts = [
         'IDT_MATAG' => 'string', // To avoid integer/leading zero problems
     ];
+
+    public function getIdtBnkAttribute()
+{
+    return $this->attributes['IDT_BNK'];
+}
+
+public function getIdtFonCodeAttribute()
+{
+    return $this->attributes['IDT_FON_CODE'];
+}
+
 }
