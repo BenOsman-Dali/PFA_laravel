@@ -14,16 +14,19 @@ class FichePaieQuery
 
         // Fetch Identity
         $rawIdentity = DB::connection('oracle')
-            ->table('GRH_OCT.IDTAGENT')
-            ->where('IDT_MATAG', (int) $idt_matag)
-            ->first();
+    ->table('GRH_OCT.IDTAGENT')
+    ->select('*') // Force select everything
+    ->where('IDT_MATAG', (int) $idt_matag)
+    ->first();
 
-        if (!$rawIdentity) {
-            return null;
-        }
+if (!$rawIdentity) {
+    return null;
+}
 
-        // Safe access with optional() in case values are NULL
-        $posteLabel = optional(DB::connection('oracle')->table('GRH_OCT.POS')->where('POS_CODE', $rawIdentity->IDT_POS_CODE)->first())->POS_DSG;
+$posteLabel = optional(DB::connection('oracle')->table('GRH_OCT.POS')
+    ->where('POS_CODE', $rawIdentity->IDT_POS_CODE ?? null)
+    ->first())->POS_DSG;
+
         $sousPosteLabel = optional(DB::connection('oracle')->table('GRH_OCT.SOUPOS')->where('SPOS_CODE', $rawIdentity->IDT_SPOS_CODE)->first())->SPOS_DSG;
         $bankLabel = optional(DB::connection('oracle')->table('GRH_OCT.BANQUE')->where('BNQ_CODE', $rawIdentity->IDT_BNK)->first())->BNQ_DSG;
         $emploiLabel = optional(DB::connection('oracle')->table('GRH_OCT.EMPLOI_DT')->where('EMP_CODE', $rawIdentity->IDT_EMP_CODE)->first())->EMP_DSG;
