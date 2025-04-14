@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class IdTagent extends Model
 {
     protected $connection = 'oracle'; // Connection to Oracle DB
-    protected $table = 'IDTAGENT';    // Only the table name, no schema here
+    protected $table = 'GRH_OCT.IDTAGENT';
     protected $primaryKey = 'IDT_MATAG'; // Primary key
     public $incrementing = false;     // No auto-increment
     public $timestamps = false;       // No timestamps (created_at, updated_at)
