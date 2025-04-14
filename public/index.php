@@ -1,11 +1,12 @@
 <?php
 
-// Allow CORS immediately for any request (even OPTIONS preflight)
 if (isset($_SERVER['HTTP_ORIGIN'])) {
-    header("Access-Control-Allow-Origin: {$_SERVER['HTTP_ORIGIN']}");
-    header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
-    header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
-    header("Access-Control-Allow-Credentials: true");
+    if ($_SERVER['HTTP_ORIGIN'] == 'http://172.20.200.11') {
+        header("Access-Control-Allow-Origin: http://172.20.200.11");
+        header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
+        header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
+        header("Access-Control-Allow-Credentials: true");
+    }
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
