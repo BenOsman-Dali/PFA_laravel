@@ -16,7 +16,8 @@ class IdTagent extends Model
         'IDT_MATAG',
         'IDT_NOMAG',
         'IDT_PRNAG',
-        'IDT_FON_CODE',
+        'IDT_NOMAGAR',
+        'IDT_PRNAGAR',
         'IDT_POS_CODE',
         'IDT_SPOS_CODE',
         'IDT_BNK',
@@ -33,5 +34,7 @@ class IdTagent extends Model
         'IDT_SXAGE',
         'IDT_MATAS',
         'IDT_EMP_CODE',
+        'IDT_FON_CODE'
     ];
+    
 }
