@@ -1,12 +1,9 @@
 <IfModule mod_headers.c>
-    Header unset Access-Control-Allow-Origin
-    Header unset Access-Control-Allow-Headers
-    Header unset Access-Control-Allow-Methods
-
-    Header always set Access-Control-Allow-Origin "http://172.20.200.11"
-    Header always set Access-Control-Allow-Methods "POST, GET, OPTIONS, PUT, DELETE"
+    Header always set Access-Control-Allow-Origin "http://172.20.200.11" "expr=%{REQUEST_METHOD} == 'OPTIONS' || %{REQUEST_METHOD} == 'POST'"
+    Header always set Access-Control-Allow-Methods "GET, POST, OPTIONS, PUT, DELETE"
     Header always set Access-Control-Allow-Headers "Content-Type, Authorization, X-Requested-With"
 </IfModule>
+
 
 
 <IfModule mod_rewrite.c>
