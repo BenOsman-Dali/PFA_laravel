@@ -112,7 +112,7 @@ class FicheIdentiteQuery
             'EMPLOI' => $emploiLabel,
             'FONCTION' => $fonctionLabel,
             'UFA' => $ufaLabel,
-            'REGIME' => $rawIdentity->idt_regime,
+            'REGIME' => $rawIdentity->rgh_type,
         ];
     }
     
