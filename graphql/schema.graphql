@@ -50,8 +50,8 @@ type FicheIdentite {
   NOMAR: String
   PRENOM: String
   PRENOMAR: String
-  POSTE: String
-  SOUS_POSTE: String
+  POSITION: String
+  SOUS_POSITION: String
   SERVICE: String
   BANQUE: String
   RIB: String
@@ -60,8 +60,8 @@ type FicheIdentite {
   ECHELON: String
   DATE_ECHELON: DateTime
   DATE_CATEGORIE: DateTime
-  DATE_POSTE: DateTime
-  DATE_SOUS_POSTE: DateTime
+  DATE_POSITION: DateTime
+  DATE_SOUS_POSITION: DateTime
   CLASSE: String
   DATE_CLASSE: DateTime
   SEXE: String
