@@ -1,4 +1,5 @@
 <?php declare(strict_types=1);
+use Fruitcake\Cors\HandleCors;
 
 return [
     /*
@@ -30,6 +31,7 @@ return [
         'middleware' => [
             // Ensures the request is not vulnerable to cross-site request forgery.
             // Nuwave\Lighthouse\Http\Middleware\EnsureXHR::class,
+            \Fruitcake\Cors\HandleCors::class,
             // Always set the `Accept: application/json` header.
             Nuwave\Lighthouse\Http\Middleware\AcceptJson::class,
 
