@@ -1,8 +1,4 @@
-<IfModule mod_headers.c>
-    Header always set Access-Control-Allow-Origin "http://172.20.200.11" "expr=%{REQUEST_METHOD} == 'OPTIONS' || %{REQUEST_METHOD} == 'POST'"
-    Header always set Access-Control-Allow-Methods "GET, POST, OPTIONS, PUT, DELETE"
-    Header always set Access-Control-Allow-Headers "Content-Type, Authorization, X-Requested-With"
-</IfModule>
+
 
 
 
