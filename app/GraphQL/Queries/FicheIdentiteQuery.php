@@ -88,7 +88,7 @@ class FicheIdentiteQuery
             // Nouvelles infos ajoutées
             'CIN' => $rawIdentity->idt_cin,
             'ADHERENT' => $rawIdentity->idt_adherent,
-            'ADRESSE' => $rawIdentity->idt_adres2,
+            'ADRESSE' => $rawIdentity->idt_adres,
             'DATE_RECRUTEMENT' => $rawIdentity->idt_datrec,
             'DATE_TITULARISATION' => $rawIdentity->idt_dattit,
             'DATE_FONCTION' => $rawIdentity->idt_date_fon,

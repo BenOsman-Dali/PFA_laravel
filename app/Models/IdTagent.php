@@ -38,7 +38,7 @@ class IdTagent extends Model
         'IDT_FON_CODE',
         'IDT_CIN',
         'IDT_ADHERENT',
-        'IDT_ADRES2',
+        'IDT_ADRES',
         'IDT_DATREC',
         'IDT_DATTIT',
         'IDT_DATE_FON',
