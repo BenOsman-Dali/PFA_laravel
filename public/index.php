@@ -10,9 +10,9 @@ define('LARAVEL_START', microtime(true));
 //header_remove("Access-Control-Allow-Headers");
 
 // ✅ Set your custom CORS headers
-header("Access-Control-Allow-Origin: http://172.20.200.11");
-header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
-header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
+//header("Access-Control-Allow-Origin: http://172.20.200.11");
+//header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
+//header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
 
 // ✅ Handle preflight OPTIONS requests directly
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
