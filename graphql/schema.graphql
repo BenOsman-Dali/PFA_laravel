@@ -166,6 +166,7 @@ type MvtCong {
   idt_matag: String
   mvc_datdeb: DateTime
   mvc_datfin: DateTime
+  type_label: String
 }
 
 type OracleUser {
