@@ -3,24 +3,26 @@
 namespace App\GraphQL\Queries;
 
 use App\Models\MvtCong;
+use Illuminate\Support\Facades\DB;
 
 class MvtCongQuery
 {
     public function resolve($_, array $args)
     {
-        // Get the MvtCong records for the given matricule
-        $mvtCongs = MvtCong::where('idt_matag', $args['matricule'])
-            ->orderBy('mvc_datdeb', 'desc')
+        $mvtCongs = DB::connection('oracle')
+            ->table('GRH_OCT.MVTCON as m')
+            ->leftJoin('GRH_OCT.TYPCONG as t', 'm.TYC_TYPE', '=', 't.TYC_TYPE')
+            ->select(
+                'm.IDT_MATAG',
+                'm.MVC_DATDEB',
+                'm.MVC_DATFIN',
+                'm.TYC_TYPE',
+                't.TYC_DSG as TYPE_CONGE'
+            )
+            ->where('m.IDT_MATAG', $args['matricule'])
+            ->orderByDesc('m.MVC_DATDEB')
             ->get();
-
-        // Map through each MvtCong and add the certificats URL if applicable
-        $mvtCongs->each(function ($mvtCong) {
-            // If MvtCong is related to Conge, you can add the certificat_url
-            if ($mvtCong->conge) {
-                $mvtCong->certificat_url = asset('storage/' . $mvtCong->conge->certificat);
-            }
-        });
-
+    
         return $mvtCongs;
     }
 }

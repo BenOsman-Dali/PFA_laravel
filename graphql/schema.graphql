@@ -275,6 +275,7 @@ type Conge {
     etatchef: String!
     etatrh: String!
     typeconge: Int!
+    type_label: String
     certificat: String
     certificat_url: String # Added for file path
 }
