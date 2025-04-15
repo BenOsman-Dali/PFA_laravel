@@ -84,8 +84,20 @@ class FicheIdentiteQuery
             'NOMAR' => $rawIdentity->idt_nomagar,
             'PRENOM' => $rawIdentity->idt_prnag,
             'PRENOMAR' => $rawIdentity->idt_prnagar,
+        
+            // Nouvelles infos ajoutées
+            'CIN' => $rawIdentity->idt_cin,
+            'ADHERENT' => $rawIdentity->idt_adherent,
+            'ADRESSE' => $rawIdentity->idt_adres2,
+            'DATE_RECRUTEMENT' => $rawIdentity->idt_datrec,
+            'DATE_TITULARISATION' => $rawIdentity->idt_dattit,
+            'DATE_FONCTION' => $rawIdentity->idt_date_fon,
+        
             'POSITION' => $posteLabel,
             'SOUS_POSITION' => $sousPosteLabel,
+            'DATE_POSITION' => $rawIdentity->idt_date_pos,
+            'DATE_SOUS_POSITION' => $rawIdentity->idt_date_spos,
+        
             'SERVICE' => null,
             'BANQUE' => $bankLabel,
             'RIB' => $rawIdentity->rib,
@@ -94,10 +106,9 @@ class FicheIdentiteQuery
             'ECHELON' => $rawIdentity->idt_cho_code,
             'DATE_ECHELON' => $rawIdentity->idt_date_cho,
             'DATE_CATEGORIE' => $rawIdentity->idt_date_cat,
-            'DATE_POSITION' => $rawIdentity->idt_date_pos,
-            'DATE_SOUS_POSITION' => $rawIdentity->idt_date_spos,
             'CLASSE' => $rawIdentity->idt_classep,
             'DATE_CLASSE' => $rawIdentity->idt_date_classep,
+        
             'SEXE' => $gender,
             'NOMBRE_ENFANTS' => count($children),
             'ENFANTS_LISTE' => $children,
@@ -108,12 +119,14 @@ class FicheIdentiteQuery
                 'CON_PRNAR' => $conjoint->con_prnar,
                 'CON_DATNAIS' => $conjoint->con_datnais,
             ] : null,
+        
             'IDENTIFIANT_UNIQUE' => $rawIdentity->idt_matas,
             'EMPLOI' => $emploiLabel,
             'FONCTION' => $fonctionLabel,
             'AFFECTATION' => $ufaLabel,
             'REGIME' => $rawIdentity->rgh_type,
         ];
+        
     }
     
 }

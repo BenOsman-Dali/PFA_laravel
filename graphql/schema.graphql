@@ -50,8 +50,19 @@ type FicheIdentite {
   NOMAR: String
   PRENOM: String
   PRENOMAR: String
+
+  CIN: String
+  ADHERENT: String
+  ADRESSE: String
+  DATE_RECRUTEMENT: DateTime
+  DATE_TITULARISATION: DateTime
+  DATE_FONCTION: DateTime
+
   POSITION: String
+  DATE_POSITION: DateTime
   SOUS_POSITION: String
+  DATE_SOUS_POSITION: DateTime
+
   SERVICE: String
   BANQUE: String
   RIB: String
@@ -60,8 +71,6 @@ type FicheIdentite {
   ECHELON: String
   DATE_ECHELON: DateTime
   DATE_CATEGORIE: DateTime
-  DATE_POSITION: DateTime
-  DATE_SOUS_POSITION: DateTime
   CLASSE: String
   DATE_CLASSE: DateTime
   SEXE: String
@@ -74,6 +83,7 @@ type FicheIdentite {
   AFFECTATION: String
   REGIME: String
 }
+
 
 
 
