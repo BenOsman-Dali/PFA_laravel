@@ -1,8 +1,8 @@
-<IfModule mod_headers.c>
-    Header always unset Access-Control-Allow-Origin
-    Header always unset Access-Control-Allow-Headers
-    Header always unset Access-Control-Allow-Methods
-</IfModule>
+ # <IfModule mod_headers.c>
+   #   Header unset Access-Control-Allow-Origin
+    #  Header unset Access-Control-Allow-Headers
+    #  Header unset Access-Control-Allow-Methods
+ # </IfModule>
 
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
