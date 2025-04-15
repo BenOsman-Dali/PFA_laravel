@@ -111,7 +111,7 @@ class FicheIdentiteQuery
             'IDENTIFIANT_UNIQUE' => $rawIdentity->idt_matas,
             'EMPLOI' => $emploiLabel,
             'FONCTION' => $fonctionLabel,
-            'UFA' => $ufaLabel,
+            'AFFECTATION' => $ufaLabel,
             'REGIME' => $rawIdentity->rgh_type,
         ];
     }

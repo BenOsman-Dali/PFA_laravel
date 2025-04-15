@@ -71,7 +71,7 @@ type FicheIdentite {
   IDENTIFIANT_UNIQUE: String
   EMPLOI: String
   FONCTION: String
-  UFA: String
+  AFFECTATION: String
   REGIME: String
 }
 
