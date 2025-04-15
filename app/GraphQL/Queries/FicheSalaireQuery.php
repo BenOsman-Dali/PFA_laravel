@@ -17,11 +17,12 @@ class FicheSalaireQuery
             ->join('GRH_OCT.INDEM as i', 'm.IND_CODE', '=', 'i.IND_CODE')
             ->select(
                 'm.IND_CODE as ind_code',
-                'i.IND_DSG as ind_dsg',
+                DB::raw("CASE WHEN m.MVP_NBR IS NOT NULL THEN i.IND_DSG || ' (' || m.MVP_NBR || ')' ELSE i.IND_DSG END as ind_dsg"),
                 'm.MVP_MNT as mvp_mnt',
                 'm.SENS as sens',
                 'i.FAMILLE as famille'
             )
+            
             ->where('m.IDT_MATAG', $idt_matag)
             ->where('m.ANN_AN', $annee)
             ->where('m.NMM_CODE', $mois)
