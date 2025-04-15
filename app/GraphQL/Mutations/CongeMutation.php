@@ -39,6 +39,8 @@ class CongeMutation {
             'etatchef' => $args['etatchef'],
             'etatrh' => $args['etatrh'],
             'typeconge' => $args['typeconge'],
+            'typecongear' => $args['typecongear'],
+
             'certificat' => $filePath ? 'certificats/'.$fileName : null,  // Save file path or null
         ]);
 
@@ -87,6 +89,9 @@ class CongeMutation {
         }
         if (isset($args['typeconge'])) {
             $conge->typeconge = $args['typeconge'];
+        }
+        if (isset($args['typecongear'])) {
+            $conge->typeconge = $args['typecongear'];
         }
 
         $conge->save();

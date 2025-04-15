@@ -17,7 +17,9 @@ class MvtCongQuery
                 'm.MVC_DATDEB',
                 'm.MVC_DATFIN',
                 'm.TYC_TYPE',
-                't.TYC_DSG as type_label'
+                't.TYC_DSG as type_label',
+                't.TYC_DSGAR as type_label_ar'
+
             )
             ->where('m.IDT_MATAG', $args['matricule'])
             ->orderBy('m.MVC_DATDEB', 'asc') // Corrected line
