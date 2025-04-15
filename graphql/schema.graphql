@@ -47,7 +47,9 @@ type TestMvtPaieItem {
 type FicheIdentite {
   IDT_MATAG: String
   NOM: String
+  NOMAR: String
   PRENOM: String
+  PRENOMAR: String
   POSTE: String
   SOUS_POSTE: String
   SERVICE: String
@@ -65,11 +67,14 @@ type FicheIdentite {
   SEXE: String
   NOMBRE_ENFANTS: Int
   ENFANTS_LISTE: [Child!]
+  CONJOINT: Conjoint
   IDENTIFIANT_UNIQUE: String
   EMPLOI: String
   FONCTION: String
   UFA: String
+  REGIME: String
 }
+
 
 
 
@@ -123,12 +128,24 @@ type User {
   role: String
 }
 type Child {
-    ENF_PRN: String
-    ENF_RANG: String
-    CON_RANG: String
-    CON_NOM: String
-    CON_PRN: String
+  ENF_PRN: String
+  ENF_PRNAR: String
+  ENF_JFNM: String
+  ENF_DATNAIS: DateTime
+  ENF_RANG: String
+  CON_RANG: String
+  CON_NOM: String
+  CON_PRN: String
 }
+type Conjoint {
+  CON_NOM: String
+  CON_PRN: String
+  CON_NOMAR: String
+  CON_PRNAR: String
+  CON_DATNAIS: DateTime
+}
+
+
 type SoldeCongeSolde {
   solde: Float
 }
