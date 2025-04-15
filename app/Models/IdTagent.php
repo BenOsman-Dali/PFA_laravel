@@ -35,7 +35,14 @@ class IdTagent extends Model
         'IDT_SXAGE',
         'IDT_MATAS',
         'IDT_EMP_CODE',
-        'IDT_FON_CODE'
+        'IDT_FON_CODE',
+        'IDT_CIN',
+        'IDT_ADHERENT',
+        'IDT_ADRES2',
+        'IDT_DATREC',
+        'IDT_DATTIT',
+        'IDT_DATE_FON',
+        'RGH_TYPE'
     ];
 
     // Very important: Eloquent uses lowercase attributes!
