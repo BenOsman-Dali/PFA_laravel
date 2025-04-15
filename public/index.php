@@ -4,12 +4,18 @@ use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));
 
-// CORS Headers - Allow requests from frontend (React, Next.js, etc.)
+// 🛑 Remove any previous CORS headers (e.g., from Apache)
+header_remove("Access-Control-Allow-Origin");
+header_remove("Access-Control-Allow-Methods");
+header_remove("Access-Control-Allow-Headers");
+
+// ✅ Set your custom CORS headers
 header("Access-Control-Allow-Origin: http://172.20.200.11");
 header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
 
-if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
+// ✅ Handle preflight OPTIONS requests directly
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(200);
     exit();
 }
