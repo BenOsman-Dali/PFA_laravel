@@ -167,6 +167,7 @@ type MvtCong {
   mvc_datdeb: DateTime
   mvc_datfin: DateTime
   type_label: String
+  type_label_ar: String
 }
 
 type OracleUser {
@@ -277,6 +278,7 @@ type Conge {
     etatrh: String!
     typeconge: Int!
     type_label: String
+    type_label_ar: String
     certificat: String
     certificat_url: String 
 }
