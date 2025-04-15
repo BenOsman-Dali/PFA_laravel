@@ -4,6 +4,8 @@ namespace App\GraphQL\Resolvers;
 
 use App\Models\Conge;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
+
 
 class CongeResolver {
     public function resolveConges($root, array $args)
