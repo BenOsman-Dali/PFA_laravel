@@ -34,13 +34,22 @@ class SignupMutation
          );*/
 
         // Create the user with data from the agent record
-        $user = User::create([
-            'nom' => $agent->idt_nomag,       // Use the name from IDTAGENT
-            'prenom' => $agent->idt_prnag,     // Use the surname from IDTAGENT
-            'email' => $args['email'],
-            'password' => Hash::make($args['password']),
-            'matricule' => $args['matricule'], // Save matricule
-        ]);
+        // Fetch UFA label from GRH_OCT.UFA using the agent's UFA code
+$ufaLabel = \DB::connection('oracle')
+->table('GRH_OCT.UFA')
+->where('CODE_UFA', $agent->ufa)  // <- the UFA code from agent record
+->value('LIB_UFA');
+
+// Now create user with department set as UFA
+$user = User::create([
+'nom' => $agent->idt_nomag,
+'prenom' => $agent->idt_prnag,
+'email' => $args['email'],
+'password' => Hash::make($args['password']),
+'matricule' => $args['matricule'],
+'department' => $ufaLabel,  // ✅ Set the UFA label as department
+]);
+
 
         // Generate an access token
         $tokenResult = $user->createToken('Personal Access Token');
