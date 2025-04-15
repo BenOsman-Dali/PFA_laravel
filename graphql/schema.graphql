@@ -82,6 +82,8 @@ type FicheIdentite {
   FONCTION: String
   AFFECTATION: String
   REGIME: String
+  DATE_NAISSANCE: DateTime
+
 }
 
 

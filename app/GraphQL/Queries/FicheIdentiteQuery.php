@@ -45,10 +45,15 @@ class FicheIdentiteQuery
                 'CON_PRN' => $child->con_prn,
             ];
         })->toArray();
+        $children = collect($children)->sortBy(function ($child) {
+            return intval($child['ENF_RANG']);
+        })->values()->toArray();
+        
     
-        $posteLabel = optional(DB::connection('oracle')->table('GRH_OCT.POS')
-            ->where('POS_CODE', $rawIdentity->idt_pos_code)
-            ->first())->pos_dsg;
+        $posteLabel = optional(DB::connection('oracle')->table('GRH_OCT.POSITION')
+    ->where('POS_CODE', $rawIdentity->idt_pos_code)
+    ->first())->pos_dsg;
+
     
         $sousPosteLabel = optional(DB::connection('oracle')->table('GRH_OCT.SOUPOS')
             ->where('SPS_CODE', $rawIdentity->idt_spos_code)
@@ -125,6 +130,8 @@ class FicheIdentiteQuery
             'FONCTION' => $fonctionLabel,
             'AFFECTATION' => $ufaLabel,
             'REGIME' => $rawIdentity->rgh_type,
+            'DATE_NAISSANCE' => $rawIdentity->idt_datnais,
+
         ];
         
     }

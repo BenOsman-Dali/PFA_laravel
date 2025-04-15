@@ -42,7 +42,9 @@ class IdTagent extends Model
         'IDT_DATREC',
         'IDT_DATTIT',
         'IDT_DATE_FON',
-        'RGH_TYPE'
+        'RGH_TYPE',
+        'IDT_DATNAIS',
+
     ];
 
     // Very important: Eloquent uses lowercase attributes!
