@@ -5,9 +5,9 @@ use Illuminate\Http\Request;
 define('LARAVEL_START', microtime(true));
 
 // 🛑 Remove any previous CORS headers (e.g., from Apache)
-header_remove("Access-Control-Allow-Origin");
-header_remove("Access-Control-Allow-Methods");
-header_remove("Access-Control-Allow-Headers");
+//header_remove("Access-Control-Allow-Origin");
+//header_remove("Access-Control-Allow-Methods");
+//header_remove("Access-Control-Allow-Headers");
 
 // ✅ Set your custom CORS headers
 //header("Access-Control-Allow-Origin: http://172.20.200.11");
