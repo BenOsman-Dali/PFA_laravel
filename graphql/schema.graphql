@@ -222,8 +222,8 @@ createConge(
     duree: Float! @rules(apply: ["required"]), 
     etatchef: String! @rules(apply: ["required"]),
     etatrh: String! @rules(apply: ["required"]),
-    typeconge: Int! @rules(apply: ["required", "in:0,1"]),
-    certificat: String # 👈 optional
+    typeconge: Int! @rules(apply: ["required", "numeric"])
+    certificat: String 
 ): Conge @field(resolver: "App\\GraphQL\\Mutations\\CongeMutation@create")
 
 updateConge(
@@ -235,7 +235,7 @@ updateConge(
     duree: Int @rules(apply: ["integer"]),
     etatchef: String @rules(apply: ["string"]),
     etatrh: String @rules(apply: ["string"]),
-    typeconge: Int @rules(apply: ["in:0,1"]),
+    typeconge: Int @rules(apply: ["numeric"])
     certificat: String # 👈 optional
 ): Conge @field(resolver: "App\\GraphQL\\Mutations\\CongeMutation@update")
 
@@ -268,7 +268,7 @@ type Conge {
     id: Int!
     nom: String!
     prenom: String!
-    matricule: String!  # Add matricule field
+    matricule: String!  
     datedebut: DateTime!
     datefin: DateTime!
     duree: Float!
@@ -277,5 +277,5 @@ type Conge {
     typeconge: Int!
     type_label: String
     certificat: String
-    certificat_url: String # Added for file path
+    certificat_url: String 
 }
