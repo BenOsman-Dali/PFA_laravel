@@ -20,7 +20,7 @@ class MvtCongQuery
                 't.TYC_DSG as TYPE_CONGE'
             )
             ->where('m.IDT_MATAG', $args['matricule'])
-            ->orderByDesc('m.MVC_DATDEB')
+            ->orderBy('m.MVC_DATDEB', 'asc') // Corrected line
             ->get();
     
         return $mvtCongs;
