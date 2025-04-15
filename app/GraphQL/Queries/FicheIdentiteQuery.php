@@ -24,11 +24,34 @@ class FicheIdentiteQuery
 $children = DB::connection('oracle')
     ->select("SELECT ENF_PRN FROM GRH_OCT.ENFANT WHERE IDT_MATAG = ?", [(string) $rawIdentity->idt_matag]);
 
-$children = collect($children)
-    ->pluck('enf_prn') // lowercase because DB::select() returns objects with lowercase keys
-    ->filter()
-    ->values()
-    ->toArray();
+// Fetch children names with additional information from CONJOINT
+$children = DB::connection('oracle')
+    ->select("
+        SELECT 
+            e.ENF_PRN, 
+            e.ENF_RANG, 
+            e.CON_RANG, 
+            c.CON_NOM, 
+            c.CON_PRN 
+        FROM 
+            GRH_OCT.ENFANT e
+        LEFT JOIN 
+            GRH_OCT.CONJOINT c ON e.IDT_MATAG = c.IDT_MATAG 
+        WHERE 
+            e.IDT_MATAG = ?
+    ", [(string) $rawIdentity->idt_matag]);
+
+$children = collect($children)->map(function($child) {
+    return [
+        'ENF_PRN' => $child->enf_prn,
+        'ENF_RANG' => $child->enf_rang,
+        'CON_RANG' => $child->con_rang,
+        'CON_NOM' => $child->con_nom,
+        'CON_PRN' => $child->con_prn,
+    ];
+})->filter()
+  ->values()
+  ->toArray();
 
 $numberOfChildren = count($children);
 
