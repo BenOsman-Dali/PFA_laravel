@@ -81,6 +81,13 @@ $numberOfChildren = count($children);
                 ->where('FON_CODE', (string) $rawIdentity->idt_fon_code)
                 ->value('FON_DSG')
             : null;
+            // Fetch UFA label
+        $ufaLabel = $rawIdentity?->code_ufa
+            ? DB::connection('oracle')->table('GRH_OCT.UFA')
+             ->where('CODE_UFA', (string) $rawIdentity->code_ufa)
+             ->value('LIB_UFA')
+            : null;
+
 
         $gender = ($rawIdentity->idt_sxage == 1) ? 'M' : 'F';
 
@@ -108,6 +115,7 @@ $numberOfChildren = count($children);
             'IDENTIFIANT_UNIQUE' => $rawIdentity->idt_matas,
             'EMPLOI' => $emploiLabel,
             'FONCTION' => $fonctionLabel,
+            'UFA' => $ufaLabel,
         ];
     }
 }
