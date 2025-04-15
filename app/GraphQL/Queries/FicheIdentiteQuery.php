@@ -30,7 +30,7 @@ $children = DB::connection('oracle')
         SELECT 
             e.ENF_PRN, 
             e.ENF_RANG, 
-            e.CON_RANG, 
+            c.CON_RANG, 
             c.CON_NOM, 
             c.CON_PRN 
         FROM 
@@ -41,6 +41,7 @@ $children = DB::connection('oracle')
             e.IDT_MATAG = ?
     ", [(string) $rawIdentity->idt_matag]);
 
+// Map children to get their details
 $children = collect($children)->map(function($child) {
     return [
         'ENF_PRN' => $child->enf_prn,

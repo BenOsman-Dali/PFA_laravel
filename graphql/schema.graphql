@@ -64,7 +64,7 @@ type FicheIdentite {
   DATE_CLASSE: DateTime
   SEXE: String
   NOMBRE_ENFANTS: Int
-  ENFANTS_LISTE: [String!]
+  ENFANTS_LISTE: [Child!]
   IDENTIFIANT_UNIQUE: String
   EMPLOI: String
   FONCTION: String
@@ -121,7 +121,13 @@ type User {
   department: String
   role: String
 }
-
+type Child {
+    ENF_PRN: String
+    ENF_RANG: String
+    CON_RANG: String
+    CON_NOM: String
+    CON_PRN: String
+}
 type SoldeCongeSolde {
   solde: Float
 }
