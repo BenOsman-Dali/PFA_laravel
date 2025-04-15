@@ -82,11 +82,12 @@ $numberOfChildren = count($children);
                 ->value('FON_DSG')
             : null;
             // Fetch UFA label
-        $ufaLabel = $rawIdentity?->code_ufa
+            $ufaLabel = $rawIdentity?->ufa
             ? DB::connection('oracle')->table('GRH_OCT.UFA')
-             ->where('CODE_UFA', (string) $rawIdentity->code_ufa)
-             ->value('LIB_UFA')
+                ->where('CODE_UFA', (string) $rawIdentity->ufa)
+                ->value('LIB_UFA')
             : null;
+        
 
 
         $gender = ($rawIdentity->idt_sxage == 1) ? 'M' : 'F';
