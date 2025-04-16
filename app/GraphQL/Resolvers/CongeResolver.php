@@ -70,7 +70,7 @@ class CongeResolver {
     public function resolveAllConges()
     {
         // Return all conges where etatrh is 'en attente'
-        $conges = Conge::where('etatrh', 0)->get();
+        $conges = Conge::where('etatchef', 0)->get();
 
         // Add the full URL for the certificat field
         return $conges->map(function ($conge) {
