@@ -22,6 +22,8 @@ class Conge extends Model
         'etatrh',
         'typeconge',
         'certificat',
+        'replacementName',       // ✅ nouveau
+        'replacementMatricule'   // ✅ nouveau
     ];
     
 }

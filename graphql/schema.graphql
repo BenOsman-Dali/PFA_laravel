@@ -250,7 +250,7 @@ updateConge(
     etatchef: Int @rules(apply: ["string"]),
     etatrh: Int @rules(apply: ["string"]),
     typeconge: Int @rules(apply: ["numeric"])
-    certificat: String # 👈 optional
+    certificat: String 
 ): Conge @field(resolver: "App\\GraphQL\\Mutations\\CongeMutation@update")
 
 
@@ -260,6 +260,8 @@ updateCongeByChef(
   datefin: DateTime
   duree: Float      
   etatchef: Int
+  replacementName: String      
+  replacementMatricule: Int    
 ): Conge @field(resolver: "App\\GraphQL\\Mutations\\CongeMutation@updateByChef")
 
 
@@ -293,4 +295,6 @@ type Conge {
     type_label_ar: String
     certificat: String
     certificat_url: String 
+    replacementName: String
+    replacementMatricule: Int
 }

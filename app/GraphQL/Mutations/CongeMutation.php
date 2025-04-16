@@ -101,27 +101,20 @@ class CongeMutation {
 
     public function updateByChef($root, array $args)
     {
-        $conge = Conge::findOrFail($args['id']);
-
-        if (isset($args['datedebut'])) {
-            $conge->datedebut = $args['datedebut'];
-        }
-
-        if (isset($args['datefin'])) {
-            $conge->datefin = $args['datefin'];
-        }
-
-        if (isset($args['etatchef'])) {
-            $conge->etatchef = $args['etatchef'];
-        }
-
-        if (isset($args['duree'])) {
-            $conge->duree = $args['duree'];
-        }
-
-        $conge->save();
+        $conge = \App\Models\Conge::findOrFail($args['id']);
+    
+        $conge->update([
+            'datedebut' => $args['datedebut'] ?? $conge->datedebut,
+            'datefin' => $args['datefin'] ?? $conge->datefin,
+            'duree' => $args['duree'] ?? $conge->duree,
+            'etatchef' => $args['etatchef'] ?? $conge->etatchef,
+            'replacementName' => $args['replacementName'] ?? $conge->replacementName,
+            'replacementMatricule' => $args['replacementMatricule'] ?? $conge->replacementMatricule,
+        ]);
+    
         return $conge;
     }
+    
 
     public function updateByRH($root, array $args)
     {
