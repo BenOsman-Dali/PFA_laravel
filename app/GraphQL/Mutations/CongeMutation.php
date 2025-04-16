@@ -106,8 +106,8 @@ class CongeMutation {
         $conge = \App\Models\Conge::findOrFail($args['id']);
     
         $conge->update([
-            'datedebutchef ' => $args['datedebutchef'] ?? $conge->datedebut,
-            'datefinchef ' => $args['datefinchef'] ?? $conge->datefin,
+            'datedebutchef' => $args['datedebutchef'] ?? $conge->datedebut,
+            'datefinchef' => $args['datefinchef'] ?? $conge->datefin,
             'duree' => $args['duree'] ?? $conge->duree,
             'etatchef' => $args['etatchef'] ?? $conge->etatchef,
             'replacementName' => $args['replacementName'] ?? $conge->replacementName,
