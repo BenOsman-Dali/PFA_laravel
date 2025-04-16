@@ -10,12 +10,21 @@ class UserResolver
     {
         $departmentId = $args['departmentId'];
 
-        return IdTagent::where('UFA', $departmentId)
-            ->select([
-                'IDT_MATAG as matricule',
-                'IDT_NOMAG as nom',
-                'IDT_PRNAG as prenom',
-            ])
-            ->get();
+        // Fetch all agents with UFA (as ficheIdentite does internally)
+        $allAgents = IdTagent::all();
+
+        // Filter manually since 'UFA' is case-sensitive
+        $filtered = $allAgents->filter(function ($agent) use ($departmentId) {
+            return $agent->ufa == $departmentId; // Will work thanks to getAttribute()
+        });
+
+        // Return only required fields
+        return $filtered->map(function ($agent) {
+            return [
+                'matricule' => $agent->idt_matag,
+                'nom'       => $agent->idt_nomag,
+                'prenom'    => $agent->idt_prnag,
+            ];
+        })->values(); // reset array keys
     }
 }
