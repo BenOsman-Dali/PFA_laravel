@@ -224,8 +224,8 @@ createConge(
     datedebut: DateTime! @rules(apply: ["required"]),
     datefin: DateTime! @rules(apply: ["required"]),
     duree: Float! @rules(apply: ["required"]), 
-    etatchef: String! @rules(apply: ["required"]),
-    etatrh: String! @rules(apply: ["required"]),
+    etatchef: Int! @rules(apply: ["required"]),
+    etatrh: Int! @rules(apply: ["required"]),
     typeconge: Int! @rules(apply: ["required", "numeric"])
     typecongear: Int! @rules(apply: ["required", "numeric"])
 
@@ -239,8 +239,8 @@ updateConge(
     datedebut: DateTime,
     datefin: DateTime,
     duree: Int @rules(apply: ["integer"]),
-    etatchef: String @rules(apply: ["string"]),
-    etatrh: String @rules(apply: ["string"]),
+    etatchef: Int @rules(apply: ["string"]),
+    etatrh: Int @rules(apply: ["string"]),
     typeconge: Int @rules(apply: ["numeric"])
     certificat: String # 👈 optional
 ): Conge @field(resolver: "App\\GraphQL\\Mutations\\CongeMutation@update")
@@ -251,13 +251,13 @@ updateCongeByChef(
   datedebut: DateTime
   datefin: DateTime
   duree: Float      
-  etatchef: String
+  etatchef: Int
 ): Conge @field(resolver: "App\\GraphQL\\Mutations\\CongeMutation@updateByChef")
 
 
   updateCongeByRH(
     id: Int!
-    etatrh: String!
+    etatrh: Int!
   ): Conge @field(resolver: "App\\GraphQL\\Mutations\\CongeMutation@updateByRH")
 
     
