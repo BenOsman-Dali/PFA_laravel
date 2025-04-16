@@ -225,6 +225,8 @@ createConge(
     etatchef: String! @rules(apply: ["required"]),
     etatrh: String! @rules(apply: ["required"]),
     typeconge: Int! @rules(apply: ["required", "numeric"])
+    typecongear: Int! @rules(apply: ["required", "numeric"])
+
     certificat: String 
 ): Conge @field(resolver: "App\\GraphQL\\Mutations\\CongeMutation@create")
 
