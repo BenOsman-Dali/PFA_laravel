@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/user', function (Request $request) {
@@ -16,7 +17,13 @@ Route::post('/upload-certificat', function (Request $request) {
         $file = $request->file('file');
         $fileName = time().'_'.$file->getClientOriginalName();
         $file->move(public_path('certificats'), $fileName);
-        return response()->json(['path' => 'certificats/' . $fileName]);
+
+        return response()
+            ->json(['path' => 'certificats/' . $fileName])
+            ->header('Access-Control-Allow-Origin', 'http://rh.oct.gov.tn');
     }
-    return response()->json(['error' => 'No file uploaded'], 400);
+
+    return response()
+        ->json(['error' => 'No file uploaded'], 400)
+        ->header('Access-Control-Allow-Origin', 'http://rh.oct.gov.tn');
 });
