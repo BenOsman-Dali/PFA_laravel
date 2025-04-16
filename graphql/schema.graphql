@@ -231,6 +231,8 @@ createConge(
     matricule: String!,
     datedebut: DateTime! @rules(apply: ["required"]),
     datefin: DateTime! @rules(apply: ["required"]),
+    datedebutchef: DateTime! @rules(apply: ["required"]),
+    datefinchef: DateTime! @rules(apply: ["required"]),
     duree: Float! @rules(apply: ["required"]), 
     etatchef: Int! @rules(apply: ["required"]),
     etatrh: Int! @rules(apply: ["required"]),
