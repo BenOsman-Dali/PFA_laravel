@@ -44,6 +44,7 @@ class IdTagent extends Model
         'IDT_DATE_FON',
         'RGH_TYPE',
         'IDT_DATNAIS',
+        'UFA',
 
     ];
 
