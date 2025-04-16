@@ -5,7 +5,7 @@ use Illuminate\Http\Request;
 define('LARAVEL_START', microtime(true));
 
 // CORS Headers - Allow requests from frontend (React, Next.js, etc.)
-header("Access-Control-Allow-Origin: *");
+header("Access-Control-Allow-Origin: http://172.20.200.11");
 header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
 
