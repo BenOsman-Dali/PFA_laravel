@@ -23,6 +23,8 @@ class User extends Authenticatable
         'matricule', // Add matricule field
         'role',
         'department',
+        'isValidator',     // ✅ Added
+        'departmentId',    // ✅ Added
 
     ];
 

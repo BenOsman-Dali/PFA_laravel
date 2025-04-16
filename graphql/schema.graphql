@@ -138,6 +138,8 @@ type User {
   matricule: String!
   department: String
   role: String
+  isValidator: Boolean     
+  departmentId: String 
 }
 type Child {
   ENF_PRN: String
