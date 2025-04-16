@@ -35,6 +35,8 @@ class CongeMutation {
             'matricule' => $args['matricule'],
             'datedebut' => $args['datedebut'],
             'datefin' => $args['datefin'],
+            'datedebutchef' => $args['datedebut'],
+            'datefinchef' => $args['datefin'],
             'duree' => $args['duree'],
             'etatchef' => $args['etatchef'],
             'etatrh' => $args['etatrh'],
