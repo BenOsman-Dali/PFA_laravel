@@ -22,7 +22,7 @@ type Query {
 
     mvtconByMatricule(matricule: String!): [MvtCong] @field(resolver: "App\\GraphQL\\Queries\\MvtCongQuery@resolve")
 
-    congesByDepartment(department: String!): [Conge] @field(resolver: "App\\GraphQL\\Resolvers\\CongeResolver@resolveCongesByDepartment")
+    congesByDepartment(departmentId: String!): [Conge] @field(resolver: "App\\GraphQL\\Resolvers\\CongeResolver@resolveCongesByDepartment")
 
     allConges: [Conge] @field(resolver: "App\\GraphQL\\Resolvers\\CongeResolver@resolveAllConges")
 
@@ -278,8 +278,8 @@ type Conge {
     datedebut: DateTime!
     datefin: DateTime!
     duree: Float!
-    etatchef: String!
-    etatrh: String!
+    etatchef: Int!
+    etatrh: Int!
     typeconge: Int!
     type_label: String
     type_label_ar: String
