@@ -262,8 +262,8 @@ updateCongeByChef(
   datefin: DateTime
   duree: Float      
   etatchef: Int
-  chefName: String,
-  chefID: Int,
+  chefName: String
+  chefID: Int
   replacementName: String      
   replacementMatricule: Int    
 ): Conge @field(resolver: "App\\GraphQL\\Mutations\\CongeMutation@updateByChef")
