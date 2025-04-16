@@ -26,7 +26,9 @@ class Conge extends Model
         'replacementName',       // ✅ nouveau
         'replacementMatricule',   // ✅ nouveau
         'datedebutchef',
-        'datefinchef'
+        'datefinchef',
+        'chefName',
+        'chefID'
     ];
     
 }

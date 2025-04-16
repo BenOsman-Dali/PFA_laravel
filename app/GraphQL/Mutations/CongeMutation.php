@@ -33,6 +33,10 @@ class CongeMutation {
             'nom' => $args['nom'],
             'prenom' => $args['prenom'],
             'matricule' => $args['matricule'],
+         //   'chefName' => $args['chefName'],
+          //  'chefID' => $args['chefID'],
+            'prenom' => $args['prenom'],
+            'matricule' => $args['matricule'],
             'datedebut' => $args['datedebut'],
             'datefin' => $args['datefin'],
             'datedebutchef' => $args['datedebutchef'],
@@ -112,6 +116,8 @@ class CongeMutation {
             'etatchef' => $args['etatchef'] ?? $conge->etatchef,
             'replacementName' => $args['replacementName'] ?? $conge->replacementName,
             'replacementMatricule' => $args['replacementMatricule'] ?? $conge->replacementMatricule,
+            'chefID' => $args['chefID'] ?? $conge->chefID,
+            'chefName' => $args['chefName'] ?? $conge->chefName,
         ]);
     
         return $conge;
