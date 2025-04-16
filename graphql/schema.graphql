@@ -258,8 +258,8 @@ updateConge(
 
 updateCongeByChef(
   id: Int!
-  datedebut: DateTime
-  datefin: DateTime
+  datedebutchef: DateTime
+  datefinchef: DateTime
   duree: Float      
   etatchef: Int
   chefName: String
