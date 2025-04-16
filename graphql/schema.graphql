@@ -297,4 +297,6 @@ type Conge {
     certificat_url: String 
     replacementName: String
     replacementMatricule: Int
+    datedebutchef: DateTime!
+    datefinchef: DateTime!
 }

@@ -24,7 +24,9 @@ class Conge extends Model
         'typeconge',
         'certificat',
         'replacementName',       // ✅ nouveau
-        'replacementMatricule'   // ✅ nouveau
+        'replacementMatricule',   // ✅ nouveau
+        'datedebutchef ',
+        'datefinchef '
     ];
     
 }
