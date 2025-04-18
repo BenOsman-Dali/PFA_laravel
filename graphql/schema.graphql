@@ -38,7 +38,7 @@ type Query {
 
     ficheSalaire(idt_matag: String!, mois: Int!, annee: Int!): FicheSalaireGrouped @field(resolver: "App\\GraphQL\\Queries\\FicheSalaireQuery@resolve")
 
-    usersByDepartment(departmentId: String!): [UserMinimal] @field(resolver: "App\\GraphQL\\Resolvers\\UserResolver@usersByDepartment")
+    usersByDepartment(departmentId: String!, matricule: String): [UserMinimal] @field(resolver: "App\\GraphQL\\Resolvers\\UserResolver@usersByDepartment")
     
     # Récupérer une mission par ID
     mission(id: ID!): Mission @field(resolver: "App\\GraphQL\\Resolvers\\MissionResolver@resolveMissionById")
