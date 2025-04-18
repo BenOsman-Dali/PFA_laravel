@@ -69,8 +69,8 @@ class CongeResolver {
     // Query for RH
     public function resolveAllConges()
     {
-        // Return all conges where etatrh is 'en attente'
-        $conges = Conge::where('etatchef', 0)->get();
+        // Return all conges where etat chef accepté
+        $conges = Conge::where('etatchef', 1)->get();
 
         // Add the full URL for the certificat field
         return $conges->map(function ($conge) {
