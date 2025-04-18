@@ -16,11 +16,14 @@ class CongeMutation {
 {
     $fileName = null;
 
-    if (isset($args['certificat']) && $args['certificat'] instanceof UploadedFile) {
+    if (isset($args['certificat']) && $args['certificat'] instanceof \Illuminate\Http\UploadedFile) {
         $file = $args['certificat'];
-        $fileName = time().'_'.$file->getClientOriginalName();
-        $file->move(public_path('certificats'), $fileName);
+        $fileName = time() . '_' . $file->getClientOriginalName();
+    
+        // ✅ Stockage dans storage/app/public/certificats
+        $file->storeAs('certificats', $fileName, 'public');
     }
+    
 
     $conge = Conge::create([
         'nom' => $args['nom'],
