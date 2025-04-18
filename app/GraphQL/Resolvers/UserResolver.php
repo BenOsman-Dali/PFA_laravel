@@ -3,6 +3,7 @@
 namespace App\GraphQL\Resolvers;
 
 use App\Models\IdTagent;
+use App\Models\User;
 
 class UserResolver
 {
