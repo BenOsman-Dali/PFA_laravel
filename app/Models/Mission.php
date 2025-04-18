@@ -10,7 +10,7 @@ class Mission extends Model
     use HasFactory;
 
     // Le nom de la table dans la base de données
-    protected $table = 'missions';
+    protected $table = 'mission';
 
     // Les champs que l'on peut remplir (mass assignment)
     protected $fillable = [
