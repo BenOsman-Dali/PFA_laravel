@@ -25,6 +25,7 @@ class User extends Authenticatable
         'department',
         'isValidator',     // ✅ Added
         'departmentId',    // ✅ Added
+        'isSuperAdmin',
 
     ];
 
