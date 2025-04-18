@@ -18,8 +18,7 @@ class CongeMutation {
 
     if (isset($args['certificat']) && $args['certificat'] instanceof \Illuminate\Http\UploadedFile) {
         $file = $args['certificat'];
-        $fileName = time() . '_' . $file->getClientOriginalName();
-    
+        $fileName = $conge->id . '.' . $extension;    
         // ✅ Stockage dans storage/app/public/certificats
         $file->storeAs('certificats', $fileName, 'public');
     }
