@@ -12,6 +12,8 @@ type Query {
       email: String @eq @rules(apply: ["prohibits:id", "required_without:id", "email"])
     ): User @find
 
+    
+
     "Retrieve all users."
     users: [OracleUser] @field(resolver: "App\\GraphQL\\Resolvers\\UsersResolver@resolveUsers")
 
@@ -37,7 +39,13 @@ type Query {
     ficheSalaire(idt_matag: String!, mois: Int!, annee: Int!): FicheSalaireGrouped @field(resolver: "App\\GraphQL\\Queries\\FicheSalaireQuery@resolve")
 
     usersByDepartment(departmentId: String!): [UserMinimal] @field(resolver: "App\\GraphQL\\Resolvers\\UserResolver@usersByDepartment")
+    
+    # Récupérer une mission par ID
+    mission(id: ID!): Mission @field(resolver: "App\\GraphQL\\Resolvers\\MissionResolver@resolveMissionById")
 
+    # Récupérer toutes les missions
+    missions: [Mission] @field(resolver: "App\\GraphQL\\Resolvers\\MissionResolver@resolveAllMissions")
+  
 
 }
 type UserMinimal {
@@ -277,6 +285,14 @@ updateCongeByChef(
   ): Conge @field(resolver: "App\\GraphQL\\Mutations\\CongeMutation@updateByRH")
 
     
+    # Créer une nouvelle mission
+  createMission(
+    datedebut: DateTime!
+    datefin: DateTime!
+    fromlocation: String!
+    tolocation: String!
+    sujet: String!
+  ): Mission @field(resolver: "App\\GraphQL\\Resolvers\\MissionResolver@resolveCreateMission")
 }
 
 type AuthPayload {
@@ -307,4 +323,15 @@ type Conge {
     datefinchef: DateTime!
     chefName: String
     chefID: Int
+}
+
+
+# Définition du type Mission
+type Mission {
+  id: Int!
+  datedebut: DateTime!
+  datefin: DateTime!
+  fromlocation: String!
+  tolocation: String!
+  sujet: String!
 }
