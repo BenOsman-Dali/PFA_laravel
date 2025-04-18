@@ -32,6 +32,12 @@ class User extends Authenticatable
     protected $hidden = [
         'password', // Hide password for security
     ];
+    protected $casts = [
+        'isValidator' => 'boolean',
+        'isSuperAdmin' => 'boolean',
+        'departmentId' => 'string',
+    ];
+    
 
     // Manually map the PASSWORD field
     public function getAuthPassword()
