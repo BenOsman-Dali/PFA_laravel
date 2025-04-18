@@ -6,54 +6,40 @@ use App\Models\Conge;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Http\UploadedFile;
 
 
 class CongeMutation {
 
     // Create method to handle the file upload and saving it in 'public/certificats'
     public function create($root, array $args)
-    {
-        Log::info('Creating Conge with input:', $args);  // Log the input
+{
+    $fileName = null;
 
-        $filePath = null;
-
-        if (isset($args['certificat']) && $args['certificat']) {
-            Log::info('File received:', [$args['certificat']]);  // Log the file info
-
-            // Generate a unique file name and store the file
-            $file = $args['certificat'];  // Get the file from the mutation
-            $fileName = time().'_'.$file->getClientOriginalName();
-            $filePath = $file->move(public_path('certificats'), $fileName);  // Store file in 'public/certificats' folder
-
-            Log::info('File stored at path:', [$filePath]);  // Log the file storage path
-        }
-
-        // Now create the new Conge record and save it
-        $conge = Conge::create([
-            'nom' => $args['nom'],
-            'prenom' => $args['prenom'],
-            'matricule' => $args['matricule'],
-         //   'chefName' => $args['chefName'],
-          //  'chefID' => $args['chefID'],
-            'prenom' => $args['prenom'],
-            'matricule' => $args['matricule'],
-            'datedebut' => $args['datedebut'],
-            'datefin' => $args['datefin'],
-            'datedebutchef' => $args['datedebutchef'],
-            'datefinchef' => $args['datefinchef'],
-            'duree' => $args['duree'],
-            'etatchef' => $args['etatchef'],
-            'etatrh' => $args['etatrh'],
-            'typeconge' => $args['typeconge'],
-            'typecongear' => $args['typecongear'],
-
-            'certificat' => $filePath ? 'certificats/'.$fileName : null,  // Save file path or null
-        ]);
-
-        Log::info('Conge created successfully:', $conge->toArray());  // Log the created Conge
-
-        return $conge;
+    if (isset($args['certificat']) && $args['certificat'] instanceof UploadedFile) {
+        $file = $args['certificat'];
+        $fileName = time().'_'.$file->getClientOriginalName();
+        $file->move(public_path('certificats'), $fileName);
     }
+
+    $conge = Conge::create([
+        'nom' => $args['nom'],
+        'prenom' => $args['prenom'],
+        'matricule' => $args['matricule'],
+        'datedebut' => $args['datedebut'],
+        'datefin' => $args['datefin'],
+        'datedebutchef' => $args['datedebutchef'],
+        'datefinchef' => $args['datefinchef'],
+        'duree' => $args['duree'],
+        'etatchef' => $args['etatchef'],
+        'etatrh' => $args['etatrh'],
+        'typeconge' => $args['typeconge'],
+        'typecongear' => $args['typecongear'],
+        'certificat' => $fileName ? 'certificats/' . $fileName : null,
+    ]);
+
+    return $conge;
+}
     
 
     // Update method to handle updating the file if provided
