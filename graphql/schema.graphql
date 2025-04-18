@@ -161,6 +161,11 @@ type User {
   modules: [Module!]!
 
 }
+type Module {
+  id: Int!
+  name: String!
+}
+
 type Child {
   ENF_PRN: String
   ENF_PRNAR: String
