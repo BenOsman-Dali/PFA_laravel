@@ -37,5 +37,10 @@ class User extends Authenticatable
     {
         return $this->attributes['password']; // Explicitly use the attribute array
     }
+    public function modules()
+{
+    return $this->belongsToMany(Module::class, 'role', 'users_id', 'module_id');
+}
+
     
 }

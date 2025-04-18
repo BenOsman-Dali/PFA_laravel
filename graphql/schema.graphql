@@ -158,6 +158,8 @@ type User {
   role: String
   isValidator: Boolean     
   departmentId: String 
+  modules: [Module!]!
+
 }
 type Child {
   ENF_PRN: String

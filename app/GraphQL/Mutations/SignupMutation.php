@@ -50,7 +50,13 @@ class SignupMutation
             'departmentId' => $ufaCode,
             'isValidator' => false,
         ]);
+     // Assign default module (ID 1)
+\DB::table('role')->insert([
+    'users_id' => $user->id,
+    'module_id' => 1
+]);
 
+        
         // Generate access token
         $tokenResult = $user->createToken('Personal Access Token');
         $token = $tokenResult->accessToken;
