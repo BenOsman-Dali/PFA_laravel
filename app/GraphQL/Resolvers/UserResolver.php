@@ -27,4 +27,8 @@ class UserResolver
             ];
         })->values(); // reset array keys
     }
+    public function allUsers()
+    {
+        return User::with('modules')->get();
+    }
 }

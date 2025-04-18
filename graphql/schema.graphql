@@ -45,6 +45,9 @@ type Query {
 
     # Récupérer toutes les missions
     missions: [Mission] @field(resolver: "App\\GraphQL\\Resolvers\\MissionResolver@resolveAllMissions")
+
+    allUsers: [User]! @field(resolver: "App\\GraphQL\\Resolvers\\UserResolver@allUsers")
+
   
 
 }
@@ -300,6 +303,9 @@ updateCongeByChef(
     tolocation: String!
     sujet: String!
   ): Mission @field(resolver: "App\\GraphQL\\Resolvers\\MissionResolver@resolveCreateMission")
+
+  assignModuleToUser(user_id: Int!, module_id: Int!): OperationResult @field(resolver: "App\\GraphQL\\Mutations\\RoleMutation@assignModule")
+  removeModuleFromUser(user_id: Int!, module_id: Int!): OperationResult @field(resolver: "App\\GraphQL\\Mutations\\RoleMutation@removeModule")
 }
 
 type AuthPayload {
@@ -308,6 +314,11 @@ type AuthPayload {
   expires_in: Int!
   user: User
 }
+type OperationResult {
+  success: Boolean!
+  message: String
+}
+
 
 type Conge {
     id: Int!
