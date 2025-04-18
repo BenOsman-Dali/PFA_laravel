@@ -11,7 +11,6 @@ class MissionResolver
     public function resolveCreateMission($root, array $args)
     {
         try {
-            // Création de la mission
             $mission = Mission::create([
                 'datedebut' => $args['datedebut'],
                 'datefin' => $args['datefin'],
@@ -20,12 +19,14 @@ class MissionResolver
                 'sujet' => $args['sujet'],
             ]);
             
-            return $mission;
+            // Retourner l'ID de la mission pour vérifier
+            return Mission::find($mission->id);
         } catch (\Exception $e) {
             Log::error("Erreur lors de la création de la mission : " . $e->getMessage());
-            return null; // ou gérer l'exception selon tes besoins
+            return null;
         }
     }
+    
 
     // Résoudre la récupération d'une mission par son ID
     public function resolveMissionById($root, array $args)
