@@ -13,33 +13,41 @@ class CongeMutation {
 
     // Create method to handle the file upload and saving it in 'public/certificats'
     public function create($root, array $args)
-{
-    $fileName = null;
-
-    if (isset($args['certificat']) && $args['certificat'] instanceof UploadedFile) {
-        $file = $args['certificat'];
-        $fileName = time().'_'.$file->getClientOriginalName();
-        $file->move(public_path('certificats'), $fileName);
+    {
+        // 1. Créer le congé sans certificat pour récupérer l’ID
+        $conge = Conge::create([
+            'nom' => $args['nom'],
+            'prenom' => $args['prenom'],
+            'matricule' => $args['matricule'],
+            'datedebut' => $args['datedebut'],
+            'datefin' => $args['datefin'],
+            'datedebutchef' => $args['datedebutchef'],
+            'datefinchef' => $args['datefinchef'],
+            'duree' => $args['duree'],
+            'etatchef' => $args['etatchef'],
+            'etatrh' => $args['etatrh'],
+            'typeconge' => $args['typeconge'],
+            'typecongear' => $args['typecongear'],
+            'certificat' => null, // temporairement null
+        ]);
+    
+        // 2. Gérer le certificat s’il existe
+        if (isset($args['certificat']) && $args['certificat'] instanceof \Illuminate\Http\UploadedFile) {
+            $file = $args['certificat'];
+            $extension = $file->getClientOriginalExtension();
+            $fileName = $conge->id . '.' . $extension;
+    
+            $file->storeAs('certificats', $fileName, 'public');
+    
+            // 3. Mettre à jour le champ certificat dans la base
+            $conge->update([
+                'certificat' => 'certificats/' . $fileName
+            ]);
+        }
+    
+        return $conge;
     }
-
-    $conge = Conge::create([
-        'nom' => $args['nom'],
-        'prenom' => $args['prenom'],
-        'matricule' => $args['matricule'],
-        'datedebut' => $args['datedebut'],
-        'datefin' => $args['datefin'],
-        'datedebutchef' => $args['datedebutchef'],
-        'datefinchef' => $args['datefinchef'],
-        'duree' => $args['duree'],
-        'etatchef' => $args['etatchef'],
-        'etatrh' => $args['etatrh'],
-        'typeconge' => $args['typeconge'],
-        'typecongear' => $args['typecongear'],
-        'certificat' => $fileName ? 'certificats/' . $fileName : null,
-    ]);
-
-    return $conge;
-}
+    
     
 
     // Update method to handle updating the file if provided
