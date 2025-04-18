@@ -160,8 +160,10 @@ type User {
   department: String
   role: String
   isValidator: Boolean     
+  isSuperAdmin: Boolean     
   departmentId: String 
   modules: [Module!]!
+
 
 }
 type Module {
