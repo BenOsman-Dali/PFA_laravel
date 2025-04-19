@@ -36,22 +36,25 @@ class LoginMutation
             throw new \Exception('Invalid credentials.');
         }
 
-        // Check if user.position is null
+        // Check and populate missing position from Oracle
         if (empty($user->position)) {
-            $matricule = $user->matricule;
-            $idtAgent = IdTagent::where('IDT_MATAG', $matricule)->first();
+            try {
+                $matricule = $user->matricule;
+                $idtAgent = IdTagent::where('IDT_MATAG', $matricule)->first();
 
-            if ($idtAgent) {
-                $posCode = $idtAgent->IDT_POS_CODE;
-                $posLabel = DB::connection('oracle')
-                    ->table('GRH_OCT.POSITION')
-                    ->where('POS_CODE', $posCode)
-                    ->value('POS_DSG');
+                if ($idtAgent && $idtAgent->IDT_POS_CODE) {
+                    $posteLabel = optional(DB::connection('oracle')
+                        ->table('GRH_OCT.POSITION')
+                        ->where('POS_CODE', $idtAgent->IDT_POS_CODE)
+                        ->first())->pos_dsg;
 
-                if ($posLabel) {
-                    $user->position = $posLabel;
-                    $user->save();
+                    if ($posteLabel) {
+                        $user->position = $posteLabel;
+                        $user->save();
+                    }
                 }
+            } catch (\Exception $e) {
+                Log::error("Erreur lors de la récupération du poste depuis Oracle : " . $e->getMessage());
             }
         }
 
