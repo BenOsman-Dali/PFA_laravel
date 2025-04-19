@@ -20,4 +20,9 @@ class ArretRepriseResolver
     {
         return ArretReprise::all();
     }
+    public function resolveByMatricule($_, array $args)
+{
+    return \App\Models\ArretReprise::where('matricule', $args['matricule'])->get();
+}
+
 }

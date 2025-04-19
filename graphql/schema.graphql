@@ -12,7 +12,8 @@ type Query {
       email: String @eq @rules(apply: ["prohibits:id", "required_without:id", "email"])
     ): User @find
 
-    
+    arretsByMatricule(matricule: String!): [ArretReprise] @field(resolver: "App\\GraphQL\\Resolvers\\ArretRepriseResolver@resolveByMatricule")
+
 
     "Retrieve all users."
     users: [OracleUser] @field(resolver: "App\\GraphQL\\Resolvers\\UsersResolver@resolveUsers")
@@ -359,6 +360,7 @@ type ArretReprise {
   employee_name: String!
   position: String!
   department: String!
+  matricule: Int!
   departmentId: String!
   reason: String!
   date_time: DateTime!

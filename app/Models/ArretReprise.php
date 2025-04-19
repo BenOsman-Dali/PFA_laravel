@@ -15,6 +15,7 @@ class ArretReprise extends Model
         'employee_name',
         'position',
         'department',
+        'matricule',
         'departmentId',
         'reason',
         'date_time',
