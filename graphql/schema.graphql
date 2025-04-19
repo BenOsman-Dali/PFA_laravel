@@ -329,7 +329,7 @@ updateCongeByChef(
     reason: String! @rules(apply: ["required"]),
     date_time: DateTime! @rules(apply: ["required"]),
     type_arret: Int! @rules(apply: ["required"]),
-    document: [Upload]
+    documents: [Upload]
   ): ArretReprise @field(resolver: "App\\GraphQL\\Mutations\\ArretRepriseMutation@create")
 
   # Mise à jour status_chef
