@@ -3,21 +3,27 @@
 namespace App\GraphQL\Queries;
 
 use App\Models\IdTagent;
+use Illuminate\Support\Facades\Log;
 
-class ChauffeurQuery
-{
-    public function getChauffeursEnActivite(): array
-    {
-        $chauffeurCodes = [7, 19, 20, 33, 42]; // Les codes emploi des chauffeurs
-
-        return IdTagent::where('IDT_POS_CODE', 15) // TITULAIRE
-            ->whereIn('IDT_EMP_CODE', $chauffeurCodes)
+class ChauffeursQuery {
+    public function resolve(): array {
+        $chauffeurs = IdTagent::where('IDT_POS_CODE', 15)
+            ->whereIn('IDT_EMP_CODE', [7, 19, 20, 33, 42])
             ->where(function ($query) {
                 $query->whereNull('RGH_TYPE')
                       ->orWhereRaw("TRIM(RGH_TYPE) != 'D'");
             })
-            ->orderBy('IDT_NOMAG')
-            ->get(['IDT_MATAG', 'IDT_NOMAG', 'IDT_PRNAG'])
+            ->get()
+            ->map(function ($agent) {
+                return [
+                    'IDT_MATAG' => $agent->getAttribute('IDT_MATAG'),
+                    'IDT_NOMAG' => $agent->getAttribute('IDT_NOMAG'),
+                    'IDT_PRNAG' => $agent->getAttribute('IDT_PRNAG'),
+                ];
+            })
             ->toArray();
+
+        return $chauffeurs;
     }
 }
+
