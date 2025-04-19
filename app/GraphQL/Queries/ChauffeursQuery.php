@@ -15,12 +15,15 @@ class ChauffeursQuery {
             })
             ->get()
             ->map(function ($agent) {
+                Log::info('[CHAUFFEUR_RAW]', $agent->getAttributes()); // 👈 log full attributes for debug
+            
                 return [
                     'IDT_MATAG' => $agent->getAttribute('IDT_MATAG'),
                     'IDT_NOMAG' => $agent->getAttribute('IDT_NOMAG'),
                     'IDT_PRNAG' => $agent->getAttribute('IDT_PRNAG'),
                 ];
             })
+            
             ->toArray();
 
         return $chauffeurs;

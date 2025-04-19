@@ -56,19 +56,23 @@ class IdTagent extends Model
     protected $guarded = []; // allow all attributes
 
     public function getAttribute($key)
-    {
-        // Try normal (lowercase)
-        if (array_key_exists($key, $this->attributes)) {
-            return parent::getAttribute($key);
-        }
-    
-        // Try UPPERCASE (Oracle returns uppercase fields sometimes)
-        if (array_key_exists(strtoupper($key), $this->attributes)) {
-            return $this->attributes[strtoupper($key)];
-        }
-    
+{
+    // Try normal lowercase
+    if (array_key_exists($key, $this->attributes)) {
         return parent::getAttribute($key);
     }
+
+    // Try UPPERCASE Oracle style
+    $upperKey = strtoupper($key);
+    if (array_key_exists($upperKey, $this->attributes)) {
+        return $this->attributes[$upperKey];
+    }
+
+    // Debug log if not found
+    Log::warning("[IDTAGENT] Attribute '{$key}' not found in: " . json_encode(array_keys($this->attributes)));
+    
+    return parent::getAttribute($key);
+}
     
 
 }
