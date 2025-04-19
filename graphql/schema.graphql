@@ -323,6 +323,7 @@ updateCongeByChef(
     createArretReprise(
     employee_name: String! @rules(apply: ["required"]),
     position: String! @rules(apply: ["required"]),
+    matricule: String! @rules(apply: ["required"]),
     department: String! @rules(apply: ["required"]),
     departmentId: String! @rules(apply: ["required"]),
     reason: String! @rules(apply: ["required"]),
