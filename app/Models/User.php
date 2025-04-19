@@ -18,7 +18,6 @@ class User extends Authenticatable
         'ID',
         'nom',
         'prenom',
-        'position',
         'email',
         'password', // Ensure this matches the database column name
         'matricule', // Add matricule field
