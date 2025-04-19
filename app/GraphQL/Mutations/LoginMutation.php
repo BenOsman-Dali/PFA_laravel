@@ -51,6 +51,9 @@ class LoginMutation
                     if ($posteLabel) {
                         $user->position = $posteLabel;
                         $user->save();
+
+                        // 🔁 Force reload user to get updated data
+                        $user = User::with('modules')->find($user->id);
                     }
                 }
             } catch (\Exception $e) {
@@ -66,7 +69,7 @@ class LoginMutation
             'access_token' => $token,
             'token_type' => 'Bearer',
             'expires_in' => $expiresIn,
-            'user' => $user->load('modules'),
+            'user' => $user, // Already reloaded with 'modules'
         ];
     }
 }
