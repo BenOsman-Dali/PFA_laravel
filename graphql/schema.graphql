@@ -169,7 +169,6 @@ type User {
   matricule: String!
   department: String
   role: String
-  position: String
   isValidator: Boolean     
   isSuperAdmin: Boolean     
   departmentId: String 
