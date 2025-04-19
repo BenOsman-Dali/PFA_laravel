@@ -49,7 +49,11 @@ type Query {
 
     allUsers: [User]! @field(resolver: "App\\GraphQL\\Resolvers\\UserResolver@allUsers")
 
-    chauffeursEnActivite: [Chauffeur!] @field(resolver: "App\\GraphQL\\Queries\\ChauffeursQuery@resolve")
+    type Query {
+  chauffeursEnActivite: [Chauffeur!]!
+    @field(resolver: "App\\GraphQL\\Resolvers\\ChauffeurResolver@chauffeursEnActivite")
+}
+
 
 
 
