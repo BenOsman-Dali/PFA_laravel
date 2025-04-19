@@ -20,6 +20,7 @@ class ArretRepriseMutation
         return ArretReprise::create([
             'employee_name' => $args['employee_name'],
             'position'      => $args['position'],
+            'matricule' => $args['matricule'], 
             'department'    => $args['department'],
             'departmentId'  => $args['departmentId'],
             'reason'        => $args['reason'],
