@@ -49,12 +49,18 @@ type Query {
 
     allUsers: [User]! @field(resolver: "App\\GraphQL\\Resolvers\\UserResolver@allUsers")
 
+    chauffeursEnActivite: [Chauffeur!] @field(resolver: "App\\GraphQL\\Queries\\ChauffeurQuery@getChauffeursEnActivite")
+
+
  # Affiche tous les arret/reprise où status_chef = 1
     acceptedArretsByChef: [ArretReprise] @field(resolver: "App\\GraphQL\\Resolvers\\ArretRepriseResolver@resolveAcceptedByChef")
 
     # Affiche tous les arret/reprise pour un département donné
     arretsByDepartment(departmentId: String!): [ArretReprise] @field(resolver: "App\\GraphQL\\Resolvers\\ArretRepriseResolver@resolveByDepartment")
 
+    allDemandesVoiture: [DemandeVoiture] @field(resolver: "App\\GraphQL\\Resolvers\\DemandeVoitureResolver@all")
+    demandesVoitureByMatricule(matricule: String!): [DemandeVoiture] @field(resolver: "App\\GraphQL\\Resolvers\\DemandeVoitureResolver@byMatricule")
+    demandesVoitureByDepartment(departmentId: String!): [DemandeVoiture] @field(resolver: "App\\GraphQL\\Resolvers\\DemandeVoitureResolver@byDepartment")
    
 
 
@@ -75,6 +81,14 @@ type TestMvtPaieItem {
   mvp_mnt: Float
   num_paie: Int
 }
+
+type Chauffeur {
+  IDT_MATAG: String
+  IDT_NOMAG: String
+  IDT_PRNAG: String
+}
+
+
 type FicheIdentite {
   IDT_MATAG: String
   NOM: String
@@ -343,6 +357,27 @@ updateCongeByChef(
     id: Int! @rules(apply: ["required", "exists:arret_reprise,id"]),
     status_rh: Int! @rules(apply: ["required"])
   ): ArretReprise @field(resolver: "App\\GraphQL\\Mutations\\ArretRepriseMutation@updateRHStatus")
+
+   createDemandeVoiture(
+    nom: String!
+    matricule: String!
+    date_debut: DateTime!
+    date_fin: DateTime!
+    accompagnant: String
+    departmentId: String!
+  ): DemandeVoiture @field(resolver: "App\\GraphQL\\Mutations\\DemandeVoitureMutation@create")
+
+  updateStatusChefVoiture(
+    id: Int!
+    status_chef: Int!
+  ): DemandeVoiture @field(resolver: "App\\GraphQL\\Mutations\\DemandeVoitureMutation@updateChefStatus")
+
+  updateStatusDmbVoiture(
+    id: Int!
+    status_dmb: Int!
+    chauffeur: String
+    voiture_matricule: String
+  ): DemandeVoiture @field(resolver: "App\\GraphQL\\Mutations\\DemandeVoitureMutation@updateDmbStatus")
 }
 
 type AuthPayload {
@@ -354,6 +389,30 @@ type AuthPayload {
 type OperationResult {
   success: Boolean!
   message: String
+}
+
+type DemandeVoiture {
+  id: Int!
+  nom: String!
+  matricule: String!
+  date_debut: DateTime!
+  date_fin: DateTime!
+  accompagnant: String
+  status_chef: Int!
+  status_dmb: Int!
+  chauffeur: String
+  voiture_matricule: String
+  departmentId: String!
+  created_at: DateTime
+  updated_at: DateTime
+}
+
+type Voiture {
+  id: Int!
+  matricule: String!
+  marque: String!
+  modele: String!
+  disponibilite: Int!
 }
 
 type ArretReprise {
