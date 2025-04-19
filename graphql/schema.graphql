@@ -49,13 +49,13 @@ type Query {
 
     allUsers: [User]! @field(resolver: "App\\GraphQL\\Resolvers\\UserResolver@allUsers")
 
-    type Query {
-    # Affiche tous les arret/reprise où status_chef = 1
+ # Affiche tous les arret/reprise où status_chef = 1
     acceptedArretsByChef: [ArretReprise] @field(resolver: "App\\GraphQL\\Resolvers\\ArretRepriseResolver@resolveAcceptedByChef")
 
     # Affiche tous les arret/reprise pour un département donné
     arretsByDepartment(departmentId: String!): [ArretReprise] @field(resolver: "App\\GraphQL\\Resolvers\\ArretRepriseResolver@resolveByDepartment")
-}
+
+   
 
 
   
