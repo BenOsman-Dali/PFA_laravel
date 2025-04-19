@@ -49,7 +49,8 @@ type Query {
 
     allUsers: [User]! @field(resolver: "App\\GraphQL\\Resolvers\\UserResolver@allUsers")
 
-    chauffeursEnActivite: [Chauffeur!] @field(resolver: "App\\GraphQL\\Queries\\ChauffeurQuery@getChauffeursEnActivite")
+    chauffeursEnActivite: [Chauffeur!] @field(resolver: "App\\GraphQL\\Queries\\ChauffeursQuery@resolve")
+
 
 
  # Affiche tous les arret/reprise où status_chef = 1
@@ -87,6 +88,7 @@ type Chauffeur {
   IDT_NOMAG: String
   IDT_PRNAG: String
 }
+
 
 
 type FicheIdentite {
