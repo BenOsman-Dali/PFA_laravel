@@ -18,8 +18,8 @@ class DemandeVoitureMutation
             'departmentId' => $args['departmentId'],
             'status_chef' => 0,
             'status_dmb' => 0,
-            'chauffeur' => '',
-            'voiture_matricule' => '',
+            'chauffeur' => null,
+            'voiture_matricule' => null,
         ]);
     }
 
