@@ -48,6 +48,15 @@ type Query {
 
     allUsers: [User]! @field(resolver: "App\\GraphQL\\Resolvers\\UserResolver@allUsers")
 
+    type Query {
+    # Affiche tous les arret/reprise où status_chef = 1
+    acceptedArretsByChef: [ArretReprise] @field(resolver: "App\\GraphQL\\Resolvers\\ArretRepriseResolver@resolveAcceptedByChef")
+
+    # Affiche tous les arret/reprise pour un département donné
+    arretsByDepartment(departmentId: String!): [ArretReprise] @field(resolver: "App\\GraphQL\\Resolvers\\ArretRepriseResolver@resolveByDepartment")
+}
+
+
   
 
 }
@@ -308,6 +317,30 @@ updateCongeByChef(
 
   assignModuleToUser(user_id: Int!, module_id: Int!): OperationResult @field(resolver: "App\\GraphQL\\Mutations\\RoleMutation@assignModule")
   removeModuleFromUser(user_id: Int!, module_id: Int!): OperationResult @field(resolver: "App\\GraphQL\\Mutations\\RoleMutation@removeModule")
+
+
+    createArretReprise(
+    employee_name: String! @rules(apply: ["required"]),
+    position: String! @rules(apply: ["required"]),
+    department: String! @rules(apply: ["required"]),
+    departmentId: String! @rules(apply: ["required"]),
+    reason: String! @rules(apply: ["required"]),
+    date_time: DateTime! @rules(apply: ["required"]),
+    type_arret: Int! @rules(apply: ["required", "in:0,1"]),
+    document: Upload
+  ): ArretReprise @field(resolver: "App\\GraphQL\\Mutations\\ArretRepriseMutation@create")
+
+  # Mise à jour status_chef
+  updateStatusChef(
+    id: Int! @rules(apply: ["required", "exists:arret_reprise,id"]),
+    status_chef: Int! @rules(apply: ["required", "in:0,1"])
+  ): ArretReprise @field(resolver: "App\\GraphQL\\Mutations\\ArretRepriseMutation@updateChefStatus")
+
+  # Mise à jour status_dmb
+  updateStatusDMB(
+    id: Int! @rules(apply: ["required", "exists:arret_reprise,id"]),
+    status_dmb: Int! @rules(apply: ["required", "in:0,1"])
+  ): ArretReprise @field(resolver: "App\\GraphQL\\Mutations\\ArretRepriseMutation@updateDmbStatus")
 }
 
 type AuthPayload {
@@ -319,6 +352,23 @@ type AuthPayload {
 type OperationResult {
   success: Boolean!
   message: String
+}
+
+type ArretReprise {
+  id: Int!
+  employee_name: String!
+  position: String!
+  department: String!
+  departmentId: String!
+  reason: String!
+  date_time: DateTime!
+  type_arret: Int!
+  document: String
+  document_url: String
+  status_chef: Int!
+  status_dmb: Int!
+  created_at: DateTime
+  updated_at: DateTime
 }
 
 
