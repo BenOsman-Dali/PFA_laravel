@@ -27,6 +27,20 @@ class UserResolver
             ];
         })->values();
     }
+    public function activeUsers()
+{
+    $agents = IdTagent::where('IDT_SPOS_CODE', 5) // ✅ Actif uniquement
+                      ->get();
+
+    return $agents->map(function ($agent) {
+        return [
+            'matricule' => $agent->idt_matag,
+            'nom'       => $agent->idt_nomag,
+            'prenom'    => $agent->idt_prnag,
+        ];
+    })->values();
+}
+
     
     public function allUsers()
     {

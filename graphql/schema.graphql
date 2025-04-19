@@ -53,6 +53,7 @@ type Query {
 
     voituresDisponibles: [Voiture!] @field(resolver: "App\\GraphQL\\Queries\\VoituresQuery@resolve")
 
+    activeUsers: [UserMinimal] @field(resolver: "App\\GraphQL\\Resolvers\\UserResolver@activeUsers")
 
 
  # Affiche tous les arret/reprise où status_chef = 1
