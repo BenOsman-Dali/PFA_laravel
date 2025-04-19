@@ -22,7 +22,7 @@ class ArretReprise extends Model
         'type_arret',      // 0 = arret, 1 = reprise
         'document',
         'status_chef',     // 0 or 1
-        'status_dmb',      // 0 or 1
+        'status_rh',      // 0 or 1
         'created_at',
         'updated_at',
     ];

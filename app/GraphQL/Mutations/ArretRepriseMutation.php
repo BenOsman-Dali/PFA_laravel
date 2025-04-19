@@ -28,7 +28,7 @@ class ArretRepriseMutation
             'type_arret'    => $args['type_arret'],
             'document'      => $path,
             'status_chef'   => 0,
-            'status_dmb'    => 0,
+            'status_rh'    => 0,
         ]);
     }
 
@@ -44,7 +44,7 @@ class ArretRepriseMutation
     public function updateDmbStatus($_, array $args)
     {
         $arret = ArretReprise::findOrFail($args['id']);
-        $arret->status_dmb = $args['status_dmb'];
+        $arret->status_rh = $args['status_rh'];
         $arret->save();
 
         return $arret;

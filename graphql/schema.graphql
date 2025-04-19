@@ -328,20 +328,20 @@ updateCongeByChef(
     departmentId: String! @rules(apply: ["required"]),
     reason: String! @rules(apply: ["required"]),
     date_time: DateTime! @rules(apply: ["required"]),
-    type_arret: Int! @rules(apply: ["required", "in:0,1"]),
+    type_arret: Int! @rules(apply: ["required"]),
     document: Upload
   ): ArretReprise @field(resolver: "App\\GraphQL\\Mutations\\ArretRepriseMutation@create")
 
   # Mise à jour status_chef
   updateStatusChef(
     id: Int! @rules(apply: ["required", "exists:arret_reprise,id"]),
-    status_chef: Int! @rules(apply: ["required", "in:0,1"])
+    status_chef: Int! @rules(apply: ["required"])
   ): ArretReprise @field(resolver: "App\\GraphQL\\Mutations\\ArretRepriseMutation@updateChefStatus")
 
-  # Mise à jour status_dmb
+  # Mise à jour status_rh
   updateStatusDMB(
     id: Int! @rules(apply: ["required", "exists:arret_reprise,id"]),
-    status_dmb: Int! @rules(apply: ["required", "in:0,1"])
+    status_rh: Int! @rules(apply: ["required"])
   ): ArretReprise @field(resolver: "App\\GraphQL\\Mutations\\ArretRepriseMutation@updateDmbStatus")
 }
 
@@ -369,7 +369,7 @@ type ArretReprise {
   document: String
   document_url: String
   status_chef: Int!
-  status_dmb: Int!
+  status_rh: Int!
   created_at: DateTime
   updated_at: DateTime
 }
