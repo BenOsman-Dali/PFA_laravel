@@ -55,7 +55,7 @@ class ArretRepriseMutation
         return $arret;
     }
 
-    public function updateDmbStatus($_, array $args)
+    public function updateRHStatus($_, array $args)
     {
         $arret = ArretReprise::findOrFail($args['id']);
         $arret->status_rh = $args['status_rh'];

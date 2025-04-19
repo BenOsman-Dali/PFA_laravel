@@ -339,10 +339,10 @@ updateCongeByChef(
   ): ArretReprise @field(resolver: "App\\GraphQL\\Mutations\\ArretRepriseMutation@updateChefStatus")
 
   # Mise à jour status_rh
-  updateStatusDMB(
+  updateStatusRH(
     id: Int! @rules(apply: ["required", "exists:arret_reprise,id"]),
     status_rh: Int! @rules(apply: ["required"])
-  ): ArretReprise @field(resolver: "App\\GraphQL\\Mutations\\ArretRepriseMutation@updateDmbStatus")
+  ): ArretReprise @field(resolver: "App\\GraphQL\\Mutations\\ArretRepriseMutation@updateRHStatus")
 }
 
 type AuthPayload {
