@@ -9,28 +9,31 @@ class ArretRepriseMutation
 {
     public function create($_, array $args)
     {
-        $path = null;
-
+        $storedFiles = [];
+    
         if (isset($args['document'])) {
-            $file = $args['document'];
-            $filename = time().'_'.$file->getClientOriginalName();
-            $path = $file->storeAs('certificats', $filename, 'public');
+            foreach ($args['document'] as $file) {
+                $filename = time() . '_' . $file->getClientOriginalName();
+                $file->storeAs('arret_reprise', $filename, 'public');
+                $storedFiles[] = $filename;
+            }
         }
-
+    
         return ArretReprise::create([
             'employee_name' => $args['employee_name'],
             'position'      => $args['position'],
-            'matricule' => $args['matricule'], 
+            'matricule'     => $args['matricule'],
             'department'    => $args['department'],
             'departmentId'  => $args['departmentId'],
             'reason'        => $args['reason'],
             'date_time'     => $args['date_time'],
             'type_arret'    => $args['type_arret'],
-            'document'      => $path,
+            'documents'     => $storedFiles, // <-- tableau au lieu d'un seul document
             'status_chef'   => 0,
-            'status_rh'    => 0,
+            'status_rh'     => 0,
         ]);
     }
+    
 
     public function updateChefStatus($_, array $args)
     {

@@ -19,20 +19,27 @@ class ArretReprise extends Model
         'departmentId',
         'reason',
         'date_time',
-        'type_arret',      // 0 = arret, 1 = reprise
-        'document',
-        'status_chef',     // 0 or 1
-        'status_rh',      // 0 or 1
+        'type_arret',
+        'documents', // <-- changé de 'document' à 'documents'
+        'status_chef',
+        'status_rh',
         'created_at',
         'updated_at',
     ];
-
-    public $timestamps = true; // If you're using created_at & updated_at
-
+    
+    protected $casts = [
+        'documents' => 'array', // <-- pour cast en tableau
+    ];
+    
     public function getDocumentUrlAttribute()
-{
-    return $this->document ? asset('storage/' . $this->document) : null;
-}
+    {
+        if (!$this->documents) return [];
+        return array_map(function ($doc) {
+            return asset('storage/arret_reprise/' . $doc);
+        }, $this->documents);
+    }
+    
     protected $appends = ['document_url'];
+    
 
 }
