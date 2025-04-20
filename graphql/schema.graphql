@@ -44,6 +44,9 @@ type Query {
     # Récupérer une mission par ID
     mission(id: ID!): Mission @field(resolver: "App\\GraphQL\\Resolvers\\MissionResolver@resolveMissionById")
 
+    allVoitures: [Voiture]! @field(resolver: "App\\GraphQL\\Resolvers\\VoituresResolver@all")
+    voiture(id: Int!): Voiture @field(resolver: "App\\GraphQL\\Resolvers\\VoituresResolver@byId")
+
     # Récupérer toutes les missions
     missions: [Mission] @field(resolver: "App\\GraphQL\\Resolvers\\MissionResolver@resolveAllMissions")
 
@@ -325,7 +328,25 @@ updateCongeByChef(
     etatrh: Int!
   ): Conge @field(resolver: "App\\GraphQL\\Mutations\\CongeMutation@updateByRH")
 
-    
+  createVoiture(
+    matricule: String!
+    marque: String!
+    modele: String!
+    disponibilite: Int!
+  ): Voiture @field(resolver: "App\\GraphQL\\Resolvers\\VoituresResolver@create")
+
+  updateVoiture(
+    id: Int!
+    matricule: String
+    marque: String
+    modele: String
+    disponibilite: Int
+  ): Voiture @field(resolver: "App\\GraphQL\\Resolvers\\VoituresResolver@update")
+
+  deleteVoiture(id: Int!): Boolean @field(resolver: "App\\GraphQL\\Resolvers\\VoituresResolver@delete")
+
+
+
     # Créer une nouvelle mission
   createMission(
     datedebut: DateTime!
