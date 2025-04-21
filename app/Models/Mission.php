@@ -28,6 +28,7 @@ class Mission extends Model
         'statusdmb',
         'chauffeur',
         'voiture',
+        'residence',
     ];
 
     // Format des dates
