@@ -6,6 +6,7 @@ use App\Models\DemandeGenerale;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
+use App\Models\TypeDemandeGenerale;
 
 class DemandeGeneraleResolver
 {
@@ -88,4 +89,8 @@ class DemandeGeneraleResolver
 
         return $demande;
     }
+    public function types()
+{
+    return TypeDemandeGenerale::all();
+}
 }
