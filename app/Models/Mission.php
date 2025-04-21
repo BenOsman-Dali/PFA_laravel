@@ -29,6 +29,7 @@ class Mission extends Model
         'chauffeur',
         'voiture',
         'residence',
+        'accompagnant',
     ];
 
     // Format des dates

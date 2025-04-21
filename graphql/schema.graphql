@@ -386,6 +386,7 @@ updateCongeByChef(
   sujet: String!
   nom: String
   residence: String
+  accompagnant: String
   matricule: String
   fonction: String
   department: String
@@ -576,6 +577,9 @@ type Mission {
   chauffeur: String
   voiture: String
   residence: String
+  accompagnant: String
+
+  
 
 
 

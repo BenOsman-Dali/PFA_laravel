@@ -21,6 +21,8 @@ class MissionResolver
             'fonction' => $args['fonction'] ,
             'department' => $args['department'] ,
             'residence' => $args['residence'] ,
+            'accompagnant' => $args['accompagnant'] ,
+
 
         ]);
     }
