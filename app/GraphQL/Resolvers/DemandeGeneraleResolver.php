@@ -3,30 +3,41 @@
 namespace App\GraphQL\Resolvers;
 
 use App\Models\DemandeGenerale;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Carbon;
-use Nuwave\Lighthouse\Execution\Upload\HandlesFileUploads;
-use GraphQL\Type\Definition\ResolveInfo;
 use Illuminate\Http\UploadedFile;
-use Nuwave\Lighthouse\Support\Contracts\GraphQLContext;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 
 class DemandeGeneraleResolver
 {
-    use HandlesFileUploads;
-
     // 🔍 Affiche toutes les demandes
     public function resolveAll(): \Illuminate\Database\Eloquent\Collection
     {
-        return DemandeGenerale::all();
+        $demandes = DemandeGenerale::all();
+
+        return $demandes->map(function ($demande) {
+            if ($demande->document) {
+                $demande->document_url = asset('storage/demande_generale/' . $demande->document);
+            } else {
+                $demande->document_url = null;
+            }
+            return $demande;
+        });
     }
 
     // 🔍 Affiche par matricule
     public function resolveByMatricule($rootValue, array $args)
     {
-        return DemandeGenerale::where('matricule', $args['matricule'])->get();
+        $demandes = DemandeGenerale::where('matricule', $args['matricule'])->get();
+
+        return $demandes->map(function ($demande) {
+            $demande->document_url = $demande->document 
+                ? asset('storage/demande_generale/' . $demande->document)
+                : null;
+            return $demande;
+        });
     }
 
-    // ➕ Crée une nouvelle demande générale
+    // ➕ Crée une nouvelle demande générale (document est null ici)
     public function create($rootValue, array $args)
     {
         return DemandeGenerale::create([
@@ -43,25 +54,29 @@ class DemandeGeneraleResolver
         ]);
     }
 
-    // ✅ Met à jour le status + ajoute le document
+    // ✅ Met à jour le statut + ajoute le document s'il existe
     public function update($rootValue, array $args)
     {
         $demande = DemandeGenerale::findOrFail($args['id']);
-    
+
+        // Upload du fichier si fourni
         if (isset($args['document']) && $args['document'] instanceof UploadedFile) {
             $file = $args['document'];
             $extension = $file->getClientOriginalExtension();
-            $filename = 'demande_' . $demande->id . '.' . $extension;
-    
-            $file->storeAs('demande_generale', $filename, 'public');
-            $demande->document = $filename;
+            $fileName = 'demande_' . $demande->id . '.' . $extension;
+
+            // Stocker dans storage/app/public/demande_generale
+            $file->storeAs('demande_generale', $fileName, 'public');
+
+            // Enregistrer dans la base uniquement le nom
+            $demande->document = $fileName;
         }
-    
+
+        // Mise à jour du statut et de la date
         $demande->status = $args['status'];
         $demande->date_traitement = now();
         $demande->save();
-    
+
         return $demande;
     }
-    
 }
