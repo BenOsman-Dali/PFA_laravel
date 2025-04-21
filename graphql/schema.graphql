@@ -75,7 +75,11 @@ type Query {
     @field(resolver: "App\\GraphQL\\Resolvers\\MissionResolver@resolveMissionsByMatricule")
 
 
-   
+    allDemandesGenerales: [DemandeGenerale] 
+    @field(resolver: "App\\GraphQL\\Resolvers\\DemandeGeneraleResolver@resolveAll")
+
+    demandesGeneralesByMatricule(matricule: String!): [DemandeGenerale] 
+    @field(resolver: "App\\GraphQL\\Resolvers\\DemandeGeneraleResolver@resolveByMatricule")
 
 
   
@@ -102,6 +106,20 @@ type Chauffeur {
   IDT_PRNAG: String
 }
 
+type DemandeGenerale {
+  id: Int!
+  nom: String!
+  prenom: String!
+  matricule: String!
+  type: String!
+  status: String!
+  date_soumission: DateTime!
+  date_traitement: DateTime
+  document: String
+  document_url: String
+  department: String!
+  fonction: String!
+}
 
 
 type FicheIdentite {
@@ -430,6 +448,23 @@ updateCongeByChef(
   voiture: String
   chauffeur: String
   ): Mission @field(resolver: "App\\GraphQL\\Resolvers\\MissionResolver@updateStatusDMB")
+
+  createDemandeGenerale(
+    nom: String!
+    prenom: String!
+    matricule: String!
+    type: String!
+    department: String!
+    fonction: String!
+  ): DemandeGenerale 
+  @field(resolver: "App\\GraphQL\\Resolvers\\DemandeGeneraleResolver@create")
+
+  updateDemandeGenerale(
+    id: Int! @rules(apply: ["required", "exists:demande_generales,id"]),
+    status: String!
+    document: Upload
+  ): DemandeGenerale 
+  @field(resolver: "App\\GraphQL\\Resolvers\\DemandeGeneraleResolver@update")
 
 
 
