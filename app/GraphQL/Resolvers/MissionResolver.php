@@ -20,6 +20,8 @@ class MissionResolver
             'matricule' => $args['matricule'] ,
             'fonction' => $args['fonction'] ,
             'department' => $args['department'] ,
+            'residence' => $args['residence'] ,
+
         ]);
     }
     

@@ -528,6 +528,8 @@ type Mission {
   statusdmb: String
   chauffeur: String
   voiture: String
+  residence: String
+
 
 
 
