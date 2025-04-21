@@ -16,10 +16,10 @@ class MissionResolver
             'fromlocation' => $args['fromlocation'],
             'tolocation' => $args['tolocation'],
             'sujet' => $args['sujet'],
-            'nom' => $args['nom'] ?? auth()->user()?->nom,
-            'matricule' => $args['matricule'] ?? auth()->user()?->matricule,
-            'fonction' => $args['fonction'] ?? auth()->user()?->fonction,
-            'department' => $args['department'] ?? auth()->user()?->department,
+            'nom' => $args['nom'] ,
+            'matricule' => $args['matricule'] ,
+            'fonction' => $args['fonction'] ,
+            'department' => $args['department'] ,
         ]);
     }
     
