@@ -68,6 +68,13 @@ type Query {
     allDemandesVoiture: [DemandeVoiture] @field(resolver: "App\\GraphQL\\Resolvers\\DemandeVoitureResolver@all")
     demandesVoitureByMatricule(matricule: String!): [DemandeVoiture] @field(resolver: "App\\GraphQL\\Resolvers\\DemandeVoitureResolver@byMatricule")
     demandesVoitureByDepartment(departmentId: String!): [DemandeVoiture] @field(resolver: "App\\GraphQL\\Resolvers\\DemandeVoitureResolver@byDepartment")
+
+    missions: [Mission] @field(resolver: "App\\GraphQL\\Resolvers\\MissionResolver@resolveAllMissions")
+
+    missionsByMatricule(matricule: String!): [Mission] 
+    @field(resolver: "App\\GraphQL\\Resolvers\\MissionResolver@resolveMissionsByMatricule")
+
+
    
 
 
@@ -349,12 +356,17 @@ updateCongeByChef(
 
     # Créer une nouvelle mission
   createMission(
-    datedebut: DateTime!
-    datefin: DateTime!
-    fromlocation: String!
-    tolocation: String!
-    sujet: String!
-  ): Mission @field(resolver: "App\\GraphQL\\Resolvers\\MissionResolver@resolveCreateMission")
+  datedebut: DateTime!
+  datefin: DateTime!
+  fromlocation: String!
+  tolocation: String!
+  sujet: String!
+  nom: String
+  matricule: String
+  fonction: String
+  department: String
+): Mission @field(resolver: "App\\GraphQL\\Resolvers\\MissionResolver@resolveCreateMission")
+
 
   assignModuleToUser(user_id: Int!, module_id: Int!): OperationResult @field(resolver: "App\\GraphQL\\Mutations\\RoleMutation@assignModule")
   removeModuleFromUser(user_id: Int!, module_id: Int!): OperationResult @field(resolver: "App\\GraphQL\\Mutations\\RoleMutation@removeModule")
@@ -404,6 +416,22 @@ updateCongeByChef(
     chauffeur: String
     voiture_matricule: String
   ): DemandeVoiture @field(resolver: "App\\GraphQL\\Mutations\\DemandeVoitureMutation@updateDmbStatus")
+
+  updateStatusRHMission(
+  id: Int! @rules(apply: ["required", "exists:mission,id"]),
+  statusrh: String! @rules(apply: ["required"])
+  ): Mission @field(resolver: "App\\GraphQL\\Resolvers\\MissionResolver@updateStatusRH")
+
+
+  updateStatusDMBMission(
+  id: Int! @rules(apply: ["required", "exists:mission,id"]),
+  statusdmb: String! @rules(apply: ["required"]),
+  voiture: String
+  chauffeur: String
+  ): Mission @field(resolver: "App\\GraphQL\\Resolvers\\MissionResolver@updateStatusDMB")
+
+
+
 }
 
 type AuthPayload {
@@ -492,4 +520,16 @@ type Mission {
   fromlocation: String!
   tolocation: String!
   sujet: String!
+  nom: String
+  matricule: String
+  fonction: String
+  department: String
+  statusrh: String
+  statusdmb: String
+  chauffeur: String
+  voiture: String
+
+
+
+  
 }

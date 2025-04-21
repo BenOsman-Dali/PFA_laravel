@@ -8,24 +8,21 @@ use Illuminate\Support\Facades\Log;
 class MissionResolver
 {
     // Résoudre la création d'une mission
-    public function resolveCreateMission($root, array $args)
+    public function resolveCreateMission($_, array $args)
     {
-        try {
-            $mission = Mission::create([
-                'datedebut' => $args['datedebut'],
-                'datefin' => $args['datefin'],
-                'fromlocation' => $args['fromlocation'],
-                'tolocation' => $args['tolocation'],
-                'sujet' => $args['sujet'],
-            ]);
-            
-            // Retourner l'ID de la mission pour vérifier
-            return Mission::find($mission->id);
-        } catch (\Exception $e) {
-            Log::error("Erreur lors de la création de la mission : " . $e->getMessage());
-            return null;
-        }
+        return Mission::create([
+            'datedebut' => $args['datedebut'],
+            'datefin' => $args['datefin'],
+            'fromlocation' => $args['fromlocation'],
+            'tolocation' => $args['tolocation'],
+            'sujet' => $args['sujet'],
+            'nom' => $args['nom'] ?? auth()->user()?->nom,
+            'matricule' => $args['matricule'] ?? auth()->user()?->matricule,
+            'fonction' => $args['fonction'] ?? auth()->user()?->fonction,
+            'department' => $args['department'] ?? auth()->user()?->department,
+        ]);
     }
+    
     
 
     // Résoudre la récupération d'une mission par son ID
@@ -34,9 +31,37 @@ class MissionResolver
         return Mission::find($args['id']);
     }
 
-    // Résoudre la récupération de toutes les missions
-    public function resolveAllMissions($root, array $args)
-    {
-        return Mission::all();
+
+    public function updateStatusRH($_, array $args)
+{
+    $mission = Mission::findOrFail($args['id']);
+    $mission->statusrh = $args['statusrh'];
+    $mission->save();
+    return $mission;
+}
+
+public function updateStatusDMB($_, array $args)
+{
+    $mission = Mission::findOrFail($args['id']);
+    $mission->statusdmb = $args['statusdmb'];
+    if (isset($args['voiture'])) {
+        $mission->voiture = $args['voiture'];
     }
+    if (isset($args['chauffeur'])) {
+        $mission->chauffeur = $args['chauffeur'];
+    }
+    $mission->save();
+    return $mission;
+}
+
+public function resolveAllMissions()
+{
+    return Mission::all();
+}
+
+public function resolveMissionsByMatricule($_, array $args)
+{
+    return Mission::where('matricule', $args['matricule'])->get();
+}
+
 }

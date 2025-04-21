@@ -14,11 +14,20 @@ class Mission extends Model
 
     // Les champs que l'on peut remplir (mass assignment)
     protected $fillable = [
+        'id',
+        'nom',
+        'matricule',
+        'fonction',
+        'department',
         'datedebut',
         'datefin',
         'fromlocation',
         'tolocation',
         'sujet',
+        'statusrh',
+        'statusdmb',
+        'chauffeur',
+        'voiture',
     ];
 
     // Format des dates
