@@ -362,6 +362,7 @@ updateCongeByChef(
   tolocation: String!
   sujet: String!
   nom: String
+  residence: String
   matricule: String
   fonction: String
   department: String
