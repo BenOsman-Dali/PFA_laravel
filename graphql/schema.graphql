@@ -460,7 +460,7 @@ updateCongeByChef(
   @field(resolver: "App\\GraphQL\\Resolvers\\DemandeGeneraleResolver@create")
 
   updateDemandeGenerale(
-    id: Int! @rules(apply: ["required", "exists:demande_generales,id"]),
+    id: Int! @rules(apply: ["required", "exists:demande_generale,id"]),
     status: String!
     document: Upload
   ): DemandeGenerale 
