@@ -47,18 +47,21 @@ class DemandeGeneraleResolver
     public function update($rootValue, array $args)
     {
         $demande = DemandeGenerale::findOrFail($args['id']);
-        
+    
         if (isset($args['document']) && $args['document'] instanceof UploadedFile) {
             $file = $args['document'];
-            $filename = time() . '_' . $file->getClientOriginalName();
+            $extension = $file->getClientOriginalExtension();
+            $filename = 'demande_' . $demande->id . '.' . $extension;
+    
             $file->storeAs('demande_generale', $filename, 'public');
             $demande->document = $filename;
         }
-
+    
         $demande->status = $args['status'];
         $demande->date_traitement = now();
         $demande->save();
-
+    
         return $demande;
     }
+    
 }
