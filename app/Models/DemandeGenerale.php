@@ -24,4 +24,10 @@ class DemandeGenerale extends Model
         'department',
         'fonction'
     ];
+
+    public function typeDemande()
+{
+    return $this->belongsTo(TypeDemandeGenerale::class, 'type');
+}
+
 }

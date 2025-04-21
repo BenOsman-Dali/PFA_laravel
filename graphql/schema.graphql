@@ -81,6 +81,9 @@ type Query {
     demandesGeneralesByMatricule(matricule: String!): [DemandeGenerale] 
     @field(resolver: "App\\GraphQL\\Resolvers\\DemandeGeneraleResolver@resolveByMatricule")
 
+      allTypesDemandeGenerale: [TypeDemandeGenerale] @field(resolver: "App\\GraphQL\\Resolvers\\DemandeGeneraleResolver@types")
+
+
 
   
 
@@ -111,7 +114,8 @@ type DemandeGenerale {
   nom: String!
   prenom: String!
   matricule: String!
-  type: String!
+  type: Int!
+  type_label: String
   status: String!
   date_soumission: DateTime!
   date_traitement: DateTime
@@ -120,6 +124,7 @@ type DemandeGenerale {
   department: String!
   fonction: String!
 }
+
 
 
 type FicheIdentite {
@@ -469,6 +474,12 @@ updateCongeByChef(
 
 
 }
+
+type TypeDemandeGenerale {
+  id: Int!
+  name: String!
+}
+
 
 type AuthPayload {
   access_token: String!

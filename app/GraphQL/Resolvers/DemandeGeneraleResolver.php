@@ -13,26 +13,35 @@ class DemandeGeneraleResolver
     public function resolveAll(): \Illuminate\Database\Eloquent\Collection
     {
         $demandes = DemandeGenerale::all();
-
+    
         return $demandes->map(function ($demande) {
-            if ($demande->document) {
-                $demande->document_url = asset('storage/demande_generale/' . $demande->document);
-            } else {
-                $demande->document_url = null;
-            }
+            // Ajouter le libellé du type depuis la table type_demande_generale
+            $demande->type_label = DB::table('type_demande_generale')
+                ->where('id', $demande->type)
+                ->value('name');
+    
+            // Ajouter l'URL du document
+            $demande->document_url = $demande->document
+                ? asset('storage/demande_generale/' . $demande->document)
+                : null;
+    
             return $demande;
         });
     }
-
     // 🔍 Affiche par matricule
     public function resolveByMatricule($rootValue, array $args)
     {
         $demandes = DemandeGenerale::where('matricule', $args['matricule'])->get();
-
+    
         return $demandes->map(function ($demande) {
-            $demande->document_url = $demande->document 
+            $demande->type_label = DB::table('type_demande_generale')
+                ->where('id', $demande->type)
+                ->value('name');
+    
+            $demande->document_url = $demande->document
                 ? asset('storage/demande_generale/' . $demande->document)
                 : null;
+    
             return $demande;
         });
     }
