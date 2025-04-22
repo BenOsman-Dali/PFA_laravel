@@ -482,6 +482,9 @@ updateCongeByChef(
   "Insère une nouvelle note ou met à jour une note existante pour un matricule/année/trimestre donné"
   upsertNote(input: UpsertNoteInput!): Note! @field(resolver: "App\\GraphQL\\Mutations\\UpsertNote@resolve")
 
+  "Met à jour plusieurs notes (trimestrielles et/ou globale) pour un matricule/année donné"
+  updateNotes(input: UpdateNotesInput!): Note @field(resolver: "App\\GraphQL\\Mutations\\UpdateNotes@resolve")
+
 }
 
 type TypeDemandeGenerale {
@@ -616,6 +619,24 @@ input UpsertNoteInput {
     trimestre: Int! @rules(apply: ["required", "integer", "min:1", "max:4"])
     "La note pour le trimestre spécifié"
     note_trimestre: Float! @rules(apply: ["required", "numeric"])
+}
+
+input UpdateNotesInput {
+    "Le matricule de l'employé concerné"
+    matricule: String! @rules(apply: ["required", "string", "max:5", "exists:notes,matricule"])
+    "L'année concernée"
+    annee: Int! @rules(apply: ["required", "integer", "exists:notes,annee"]) # Assure que l'enregistrement existe
+
+    "Nouvelle valeur pour la note globale (optionnel)"
+    note: Float @rules(apply: ["numeric"])
+    "Nouvelle valeur pour la note du trimestre 1 (optionnel)"
+    noteAnnTr1: Float @rules(apply: ["numeric"])
+    "Nouvelle valeur pour la note du trimestre 2 (optionnel)"
+    noteAnnTr2: Float @rules(apply: ["numeric"])
+    "Nouvelle valeur pour la note du trimestre 3 (optionnel)"
+    noteAnnTr3: Float @rules(apply: ["numeric"])
+    "Nouvelle valeur pour la note du trimestre 4 (optionnel)"
+    noteAnnTr4: Float @rules(apply: ["numeric"])
 }
 
 # Si vous utilisez la pagination pour les notes, décommentez ceci :
