@@ -19,7 +19,7 @@ class Note extends Model
     protected $fillable = [
         'matricule',
         'annee',
-        // 'note', // La note globale sera probablement calculée ou gérée séparément
+        'note',
         'noteAnnTr1',
         'noteAnnTr2',
         'noteAnnTr3',
@@ -48,7 +48,7 @@ class Note extends Model
      * @var array
      */
     protected $attributes = [
-        'note' => 0.0, // Ou null, selon la logique souhaitée
+        'note' => 0.0, // Conservez une valeur par défaut si pertinent
         'noteAnnTr1' => 0.0, // Ou null
         'noteAnnTr2' => 0.0, // Ou null
         'noteAnnTr3' => 0.0, // Ou null
