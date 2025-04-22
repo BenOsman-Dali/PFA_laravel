@@ -623,9 +623,9 @@ input UpsertNoteInput {
 
 input UpdateNotesInput {
     "Le matricule de l'employé concerné"
-    matricule: String! @rules(apply: ["required", "string", "max:5", "exists:notes,matricule"])
+    matricule: String! @rules(apply: ["required", "string", "max:5"])
     "L'année concernée"
-    annee: Int! @rules(apply: ["required", "integer", "exists:notes,annee"]) # Assure que l'enregistrement existe
+    annee: Int! @rules(apply: ["required", "integer"])
 
     "Nouvelle valeur pour la note globale (optionnel)"
     note: Float @rules(apply: ["numeric"])
