@@ -83,6 +83,10 @@ type Query {
 
       allTypesDemandeGenerale: [TypeDemandeGenerale] @field(resolver: "App\\GraphQL\\Resolvers\\DemandeGeneraleResolver@types")
 
+
+
+  
+
 }
 type UserMinimal {
   matricule: String
@@ -555,6 +559,7 @@ type Conge {
     chefID: Int
 }
 
+
 # Définition du type Mission
 type Mission {
   id: Int!
@@ -573,4 +578,11 @@ type Mission {
   voiture: String
   residence: String
   accompagnant: String
+
+  
+
+
+
+
+  
 }
