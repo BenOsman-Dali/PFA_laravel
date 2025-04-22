@@ -34,6 +34,11 @@ type Query {
 
     ficheSalaire(idt_matag: String!, mois: Int!, annee: Int!): FicheSalaireGrouped @field(resolver: "App\\GraphQL\\Queries\\FicheSalaireQuery@resolve")
 
+    "Récupère une liste de notes, potentiellement filtrée par matricule et/ou année"
+    notes(
+        matricule: String @eq
+        annee: Int @eq
+    ): [Note!]! @all
 }
 
 type TestMvtPaieItem {
@@ -281,4 +286,32 @@ type Conge {
     type_label_ar: String
     certificat: String
     certificat_url: String 
+}
+
+type Note {
+    id: ID!
+    matricule: String!
+    annee: Int!
+    "Note globale (son utilité est à clarifier)"
+    note: Float!
+    noteAnnTr1: Float!
+    noteAnnTr2: Float!
+    noteAnnTr3: Float!
+    noteAnnTr4: Float!
+    created_at: DateTime!
+    updated_at: DateTime!
+}
+
+input UpsertNoteInput {
+    matricule: String! @rules(apply: ["required", "string", "max:5"])
+    annee: Int! @rules(apply: ["required", "integer"])
+    "Le trimestre concerné (1, 2, 3 ou 4)"
+    trimestre: Int! @rules(apply: ["required", "integer", "min:1", "max:4"])
+    "La note pour le trimestre spécifié"
+    note_trimestre: Float! @rules(apply: ["required", "numeric"])
+}
+
+extend type Mutation {
+    "Insère une nouvelle note ou met à jour une note existante pour un matricule/année/trimestre donné"
+    upsertNote(input: UpsertNoteInput!): Note! @field(resolver: "App\\GraphQL\\Mutations\\UpsertNote@resolve")
 }
