@@ -83,9 +83,16 @@ type Query {
 
       allTypesDemandeGenerale: [TypeDemandeGenerale] @field(resolver: "App\\GraphQL\\Resolvers\\DemandeGeneraleResolver@types")
 
-
-
-  
+    "Récupère une liste de notes, potentiellement filtrée par matricule et/ou année"
+    notes(
+        matricule: String @eq
+        annee: Int @eq
+    ): [Note!]! @all
+    # Alternative avec pagination:
+    # notesPaginated(
+    #     matricule: String @eq
+    #     annee: Int @eq
+    # ): NotePaginator! @paginate(model: "App\\Models\\Note")
 
 }
 type UserMinimal {
@@ -472,7 +479,8 @@ updateCongeByChef(
   ): DemandeGenerale 
   @field(resolver: "App\\GraphQL\\Resolvers\\DemandeGeneraleResolver@update")
 
-
+  "Insère une nouvelle note ou met à jour une note existante pour un matricule/année/trimestre donné"
+  upsertNote(input: UpsertNoteInput!): Note! @field(resolver: "App\\GraphQL\\Mutations\\UpsertNote@resolve")
 
 }
 
@@ -586,3 +594,43 @@ type Mission {
 
   
 }
+
+type Note {
+    id: ID!
+    matricule: String!
+    annee: Int!
+    "Note globale (son utilité est à clarifier)"
+    note: Float!
+    noteAnnTr1: Float!
+    noteAnnTr2: Float!
+    noteAnnTr3: Float!
+    noteAnnTr4: Float!
+    created_at: DateTime!
+    updated_at: DateTime!
+}
+
+input UpsertNoteInput {
+    matricule: String! @rules(apply: ["required", "string", "max:5"])
+    annee: Int! @rules(apply: ["required", "integer"])
+    "Le trimestre concerné (1, 2, 3 ou 4)"
+    trimestre: Int! @rules(apply: ["required", "integer", "min:1", "max:4"])
+    "La note pour le trimestre spécifié"
+    note_trimestre: Float! @rules(apply: ["required", "numeric"])
+}
+
+# Si vous utilisez la pagination pour les notes, décommentez ceci :
+# type NotePaginator {
+#     data: [Note!]!
+#     paginatorInfo: PaginatorInfo!
+# }
+#
+# type PaginatorInfo {
+#     count: Int!
+#     currentPage: Int!
+#     firstItem: Int
+#     hasMorePages: Boolean!
+#     lastItem: Int
+#     lastPage: Int!
+#     perPage: Int!
+#     total: Int!
+# }
