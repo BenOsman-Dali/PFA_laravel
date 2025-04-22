@@ -5,9 +5,10 @@ use Illuminate\Http\Request;
 define('LARAVEL_START', microtime(true));
 
 // CORS Headers - Allow requests from frontend (React, Next.js, etc.)
-header("Access-Control-Allow-Origin: *");
+header("Access-Control-Allow-Origin: http://rh.oct.gov.tn");
 header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
+header("Access-Control-Allow-Credentials: true");
 
 if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
     http_response_code(200);
@@ -24,4 +25,4 @@ require __DIR__.'/../vendor/autoload.php';
 
 // Bootstrap Laravel and handle the request...
 (require_once __DIR__.'/../bootstrap/app.php')
-    ->handleRequest(Request::capture());
+    ->handleRequest(Request::capture());  

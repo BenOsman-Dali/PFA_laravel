@@ -51,7 +51,7 @@ class LoginMutation
             'access_token' => $token,
             'token_type' => 'Bearer',
             'expires_in' => $expiresIn, // Return the timestamp instead of a DateTime object
-            'user' => $user,
+            'user' => $user->load('modules'),
         ];
     }
 }

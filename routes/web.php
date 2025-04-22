@@ -7,6 +7,10 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+Route::options('/graphql', function () {
+    return response()->json([], 204);
+});
+
 /*
 Route::get('/test-MvtCong', function () {
     $record = MvtCong::where('IDT_MATAG', '38370')

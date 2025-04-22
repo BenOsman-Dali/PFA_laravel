@@ -12,6 +12,7 @@ class Conge extends Model
     protected $table = 'conges'; // Explicitly defining the table
 
     protected $fillable = [
+        'id',
         'nom',
         'prenom',
         'matricule',  // Make sure this is included in fillable
@@ -22,6 +23,12 @@ class Conge extends Model
         'etatrh',
         'typeconge',
         'certificat',
+        'replacementName',       // ✅ nouveau
+        'replacementMatricule',   // ✅ nouveau
+        'datedebutchef',
+        'datefinchef',
+        'chefName',
+        'chefID'
     ];
     
 }

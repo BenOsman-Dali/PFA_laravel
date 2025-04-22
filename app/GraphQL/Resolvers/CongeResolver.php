@@ -46,27 +46,31 @@ class CongeResolver {
     
 
     public function resolveCongesByDepartment($_, array $args)
-    {
-        // Find all users in the same department
-        $usersInDepartment = User::where('department', $args['department'])->pluck('matricule');
+{
+    $usersInSameDept = User::where('departmentId', $args['departmentId'])->pluck('matricule');
 
-        // Return only conges where etatchef is 'en attente'
-        $conges = Conge::whereIn('matricule', $usersInDepartment)
-                    ->where('etatchef', 'en attente')
-                    ->get();
+    $conges = Conge::whereIn('matricule', $usersInSameDept)
+                ->where('etatchef', 0) // Only show those with "en attente" status
+                ->get();
 
-        // Add the full URL for the certificat field
-        return $conges->map(function ($conge) {
-            $conge->certificat_url = asset('storage/' . $conge->certificat);
-            return $conge;
-        });
-    }
+    return $conges->map(function ($conge) {
+        $conge->type_label = DB::connection('oracle')
+            ->table('GRH_OCT.TYPCONG')
+            ->where('TYC_TYPE', $conge->typeconge)
+            ->value('TYC_DSG');
+
+        $conge->certificat_url = $conge->certificat ? asset('storage/' . $conge->certificat) : null;
+
+        return $conge;
+    });
+}
+
 
     // Query for RH
     public function resolveAllConges()
     {
-        // Return all conges where etatrh is 'en attente'
-        $conges = Conge::where('etatrh', 'en attente')->get();
+        // Return all conges where etat chef accepté
+        $conges = Conge::where('etatchef', 1)->get();
 
         // Add the full URL for the certificat field
         return $conges->map(function ($conge) {

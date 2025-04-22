@@ -1,5 +1,7 @@
 "A datetime string with format `Y-m-d H:i:s`, e.g. `2018-05-23 13:43:32`."
 scalar DateTime @scalar(class: "Nuwave\\Lighthouse\\Schema\\Types\\Scalars\\DateTime")
+scalar Upload @scalar(class: "Nuwave\\Lighthouse\\Schema\\Types\\Scalars\\Upload")
+
 
 "Indicates what fields are available at the top level of a query operation."
 
@@ -9,6 +11,9 @@ type Query {
       id: ID @eq @rules(apply: ["prohibits:email", "required_without:email"])
       email: String @eq @rules(apply: ["prohibits:id", "required_without:id", "email"])
     ): User @find
+
+    arretsByMatricule(matricule: String!): [ArretReprise] @field(resolver: "App\\GraphQL\\Resolvers\\ArretRepriseResolver@resolveByMatricule")
+
 
     "Retrieve all users."
     users: [OracleUser] @field(resolver: "App\\GraphQL\\Resolvers\\UsersResolver@resolveUsers")
@@ -22,7 +27,7 @@ type Query {
 
     mvtconByMatricule(matricule: String!): [MvtCong] @field(resolver: "App\\GraphQL\\Queries\\MvtCongQuery@resolve")
 
-    congesByDepartment(department: String!): [Conge] @field(resolver: "App\\GraphQL\\Resolvers\\CongeResolver@resolveCongesByDepartment")
+    congesByDepartment(departmentId: String!): [Conge] @field(resolver: "App\\GraphQL\\Resolvers\\CongeResolver@resolveCongesByDepartment")
 
     allConges: [Conge] @field(resolver: "App\\GraphQL\\Resolvers\\CongeResolver@resolveAllConges")
 
@@ -34,11 +39,55 @@ type Query {
 
     ficheSalaire(idt_matag: String!, mois: Int!, annee: Int!): FicheSalaireGrouped @field(resolver: "App\\GraphQL\\Queries\\FicheSalaireQuery@resolve")
 
-    "Récupère une liste de notes, potentiellement filtrée par matricule et/ou année"
-    notes(
-        matricule: String @eq
-        annee: Int @eq
-    ): [Note!]! @all
+    usersByDepartment(departmentId: String!, matricule: String): [UserMinimal] @field(resolver: "App\\GraphQL\\Resolvers\\UserResolver@usersByDepartment")
+    
+    # Récupérer une mission par ID
+    mission(id: ID!): Mission @field(resolver: "App\\GraphQL\\Resolvers\\MissionResolver@resolveMissionById")
+
+    allVoitures: [Voiture]! @field(resolver: "App\\GraphQL\\Resolvers\\VoituresResolver@all")
+    voiture(id: Int!): Voiture @field(resolver: "App\\GraphQL\\Resolvers\\VoituresResolver@byId")
+
+    # Récupérer toutes les missions
+    missions: [Mission] @field(resolver: "App\\GraphQL\\Resolvers\\MissionResolver@resolveAllMissions")
+
+    allUsers: [User]! @field(resolver: "App\\GraphQL\\Resolvers\\UserResolver@allUsers")
+
+    chauffeursEnActivite: [Chauffeur!] @field(resolver: "App\\GraphQL\\Queries\\ChauffeursQuery@resolve")
+
+    voituresDisponibles: [Voiture!] @field(resolver: "App\\GraphQL\\Queries\\VoituresQuery@resolve")
+
+    activeUsers: [UserMinimal] @field(resolver: "App\\GraphQL\\Resolvers\\UserResolver@activeUsers")
+
+
+ # Affiche tous les arret/reprise où status_chef = 1
+    acceptedArretsByChef: [ArretReprise] @field(resolver: "App\\GraphQL\\Resolvers\\ArretRepriseResolver@resolveAcceptedByChef")
+
+    # Affiche tous les arret/reprise pour un département donné
+    arretsByDepartment(departmentId: String!): [ArretReprise] @field(resolver: "App\\GraphQL\\Resolvers\\ArretRepriseResolver@resolveByDepartment")
+
+    allDemandesVoiture: [DemandeVoiture] @field(resolver: "App\\GraphQL\\Resolvers\\DemandeVoitureResolver@all")
+    demandesVoitureByMatricule(matricule: String!): [DemandeVoiture] @field(resolver: "App\\GraphQL\\Resolvers\\DemandeVoitureResolver@byMatricule")
+    demandesVoitureByDepartment(departmentId: String!): [DemandeVoiture] @field(resolver: "App\\GraphQL\\Resolvers\\DemandeVoitureResolver@byDepartment")
+
+    missions: [Mission] @field(resolver: "App\\GraphQL\\Resolvers\\MissionResolver@resolveAllMissions")
+
+    missionsByMatricule(matricule: String!): [Mission] 
+    @field(resolver: "App\\GraphQL\\Resolvers\\MissionResolver@resolveMissionsByMatricule")
+
+
+    allDemandesGenerales: [DemandeGenerale] 
+    @field(resolver: "App\\GraphQL\\Resolvers\\DemandeGeneraleResolver@resolveAll")
+
+    demandesGeneralesByMatricule(matricule: String!): [DemandeGenerale] 
+    @field(resolver: "App\\GraphQL\\Resolvers\\DemandeGeneraleResolver@resolveByMatricule")
+
+      allTypesDemandeGenerale: [TypeDemandeGenerale] @field(resolver: "App\\GraphQL\\Resolvers\\DemandeGeneraleResolver@types")
+
+}
+type UserMinimal {
+  matricule: String
+  nom: String
+  prenom: String
 }
 
 type TestMvtPaieItem {
@@ -49,6 +98,31 @@ type TestMvtPaieItem {
   mvp_mnt: Float
   num_paie: Int
 }
+
+type Chauffeur {
+  IDT_MATAG: String
+  IDT_NOMAG: String
+  IDT_PRNAG: String
+}
+
+type DemandeGenerale {
+  id: Int!
+  nom: String!
+  prenom: String!
+  matricule: String!
+  type: Int!
+  type_label: String
+  status: String!
+  date_soumission: DateTime!
+  date_traitement: DateTime
+  document: String
+  document_url: String
+  department: String!
+  fonction: String!
+}
+
+
+
 type FicheIdentite {
   IDT_MATAG: String
   NOM: String
@@ -143,7 +217,18 @@ type User {
   matricule: String!
   department: String
   role: String
+  isValidator: Boolean     
+  isSuperAdmin: Boolean     
+  departmentId: String 
+  modules: [Module!]!
+
+
 }
+type Module {
+  id: Int!
+  name: String!
+}
+
 type Child {
   ENF_PRN: String
   ENF_PRNAR: String
@@ -226,11 +311,15 @@ createConge(
     matricule: String!,
     datedebut: DateTime! @rules(apply: ["required"]),
     datefin: DateTime! @rules(apply: ["required"]),
+    datedebutchef: DateTime! @rules(apply: ["required"]),
+    datefinchef: DateTime! @rules(apply: ["required"]),
     duree: Float! @rules(apply: ["required"]), 
-    etatchef: String! @rules(apply: ["required"]),
-    etatrh: String! @rules(apply: ["required"]),
+    etatchef: Int! @rules(apply: ["required"]),
+    etatrh: Int! @rules(apply: ["required"]),
     typeconge: Int! @rules(apply: ["required", "numeric"])
-    certificat: String 
+    typecongear: Int! @rules(apply: ["required", "numeric"])
+
+    certificat: Upload 
 ): Conge @field(resolver: "App\\GraphQL\\Mutations\\CongeMutation@create")
 
 updateConge(
@@ -240,29 +329,154 @@ updateConge(
     datedebut: DateTime,
     datefin: DateTime,
     duree: Int @rules(apply: ["integer"]),
-    etatchef: String @rules(apply: ["string"]),
-    etatrh: String @rules(apply: ["string"]),
+    etatchef: Int @rules(apply: ["string"]),
+    etatrh: Int @rules(apply: ["string"]),
     typeconge: Int @rules(apply: ["numeric"])
-    certificat: String # 👈 optional
+    certificat: String 
 ): Conge @field(resolver: "App\\GraphQL\\Mutations\\CongeMutation@update")
 
 
 updateCongeByChef(
   id: Int!
-  datedebut: DateTime
-  datefin: DateTime
+  datedebutchef: DateTime
+  datefinchef: DateTime
   duree: Float      
-  etatchef: String
+  etatchef: Int
+  chefName: String
+  chefID: Int
+  replacementName: String      
+  replacementMatricule: Int    
 ): Conge @field(resolver: "App\\GraphQL\\Mutations\\CongeMutation@updateByChef")
 
 
   updateCongeByRH(
     id: Int!
-    etatrh: String!
+    etatrh: Int!
   ): Conge @field(resolver: "App\\GraphQL\\Mutations\\CongeMutation@updateByRH")
 
-    
+  createVoiture(
+    matricule: String!
+    marque: String!
+    modele: String!
+    disponibilite: Int!
+  ): Voiture @field(resolver: "App\\GraphQL\\Resolvers\\VoituresResolver@create")
+
+  updateVoiture(
+    id: Int!
+    matricule: String
+    marque: String
+    modele: String
+    disponibilite: Int
+  ): Voiture @field(resolver: "App\\GraphQL\\Resolvers\\VoituresResolver@update")
+
+  deleteVoiture(id: Int!): Boolean @field(resolver: "App\\GraphQL\\Resolvers\\VoituresResolver@delete")
+
+
+
+    # Créer une nouvelle mission
+  createMission(
+  datedebut: DateTime!
+  datefin: DateTime!
+  fromlocation: String!
+  tolocation: String!
+  sujet: String!
+  nom: String
+  residence: String
+  accompagnant: String
+  matricule: String
+  fonction: String
+  department: String
+): Mission @field(resolver: "App\\GraphQL\\Resolvers\\MissionResolver@resolveCreateMission")
+
+
+  assignModuleToUser(user_id: Int!, module_id: Int!): OperationResult @field(resolver: "App\\GraphQL\\Mutations\\RoleMutation@assignModule")
+  removeModuleFromUser(user_id: Int!, module_id: Int!): OperationResult @field(resolver: "App\\GraphQL\\Mutations\\RoleMutation@removeModule")
+
+
+    createArretReprise(
+    employee_name: String! @rules(apply: ["required"]),
+    position: String! @rules(apply: ["required"]),
+    matricule: String! @rules(apply: ["required"]),
+    department: String! @rules(apply: ["required"]),
+    departmentId: String! @rules(apply: ["required"]),
+    reason: String! @rules(apply: ["required"]),
+    date_time: DateTime! @rules(apply: ["required"]),
+    type_arret: Int! @rules(apply: ["required"]),
+    documents: [Upload]
+  ): ArretReprise @field(resolver: "App\\GraphQL\\Mutations\\ArretRepriseMutation@create")
+
+  # Mise à jour status_chef
+  updateStatusChef(
+    id: Int! @rules(apply: ["required", "exists:arret_reprise,id"]),
+    status_chef: Int! @rules(apply: ["required"])
+  ): ArretReprise @field(resolver: "App\\GraphQL\\Mutations\\ArretRepriseMutation@updateChefStatus")
+
+  # Mise à jour status_rh
+  updateStatusRH(
+    id: Int! @rules(apply: ["required", "exists:arret_reprise,id"]),
+    status_rh: Int! @rules(apply: ["required"])
+  ): ArretReprise @field(resolver: "App\\GraphQL\\Mutations\\ArretRepriseMutation@updateRHStatus")
+
+   createDemandeVoiture(
+    nom: String!
+    matricule: String!
+    date_debut: DateTime!
+    date_fin: DateTime!
+    accompagnant: String
+    departmentId: String!
+  ): DemandeVoiture @field(resolver: "App\\GraphQL\\Mutations\\DemandeVoitureMutation@create")
+
+  updateStatusChefVoiture(
+    id: Int!
+    status_chef: Int!
+  ): DemandeVoiture @field(resolver: "App\\GraphQL\\Mutations\\DemandeVoitureMutation@updateChefStatus")
+
+  updateStatusDmbVoiture(
+    id: Int!
+    status_dmb: Int!
+    chauffeur: String
+    voiture_matricule: String
+  ): DemandeVoiture @field(resolver: "App\\GraphQL\\Mutations\\DemandeVoitureMutation@updateDmbStatus")
+
+  updateStatusRHMission(
+  id: Int! @rules(apply: ["required", "exists:mission,id"]),
+  statusrh: String! @rules(apply: ["required"])
+  ): Mission @field(resolver: "App\\GraphQL\\Resolvers\\MissionResolver@updateStatusRH")
+
+
+  updateStatusDMBMission(
+  id: Int! @rules(apply: ["required", "exists:mission,id"]),
+  statusdmb: String! @rules(apply: ["required"]),
+  voiture: String
+  chauffeur: String
+  ): Mission @field(resolver: "App\\GraphQL\\Resolvers\\MissionResolver@updateStatusDMB")
+
+  createDemandeGenerale(
+    nom: String!
+    prenom: String!
+    matricule: String!
+    type: Int!
+    department: String!
+    fonction: String!
+  ): DemandeGenerale 
+  @field(resolver: "App\\GraphQL\\Resolvers\\DemandeGeneraleResolver@create")
+
+  updateDemandeGenerale(
+    id: Int! @rules(apply: ["required", "exists:demande_generale,id"]),
+    status: String!
+    document: Upload
+  ): DemandeGenerale 
+  @field(resolver: "App\\GraphQL\\Resolvers\\DemandeGeneraleResolver@update")
+
+
+
 }
+
+type TypeDemandeGenerale {
+  id: Int!
+  name: String!
+}
+
 
 type AuthPayload {
   access_token: String!
@@ -270,6 +484,53 @@ type AuthPayload {
   expires_in: Int!
   user: User
 }
+type OperationResult {
+  success: Boolean!
+  message: String
+}
+
+type DemandeVoiture {
+  id: Int!
+  nom: String!
+  matricule: String!
+  date_debut: DateTime!
+  date_fin: DateTime!
+  accompagnant: String
+  status_chef: Int!
+  status_dmb: Int!
+  chauffeur: String
+  voiture_matricule: String
+  departmentId: String!
+  created_at: DateTime
+  updated_at: DateTime
+}
+
+type Voiture {
+  id: Int!
+  matricule: String!
+  marque: String!
+  modele: String!
+  disponibilite: Int!
+}
+
+type ArretReprise {
+  id: Int!
+  employee_name: String!
+  position: String!
+  department: String!
+  matricule: Int!
+  departmentId: String!
+  reason: String!
+  date_time: DateTime!
+  type_arret: Int!
+  documents: [String]
+  document_url: [String]
+  status_chef: Int!
+  status_rh: Int!
+  created_at: DateTime
+  updated_at: DateTime
+}
+
 
 type Conge {
     id: Int!
@@ -279,39 +540,37 @@ type Conge {
     datedebut: DateTime!
     datefin: DateTime!
     duree: Float!
-    etatchef: String!
-    etatrh: String!
+    etatchef: Int!
+    etatrh: Int!
     typeconge: Int!
     type_label: String
     type_label_ar: String
     certificat: String
     certificat_url: String 
+    replacementName: String
+    replacementMatricule: Int
+    datedebutchef: DateTime!
+    datefinchef: DateTime!
+    chefName: String
+    chefID: Int
 }
 
-type Note {
-    id: ID!
-    matricule: String!
-    annee: Int!
-    "Note globale (son utilité est à clarifier)"
-    note: Float!
-    noteAnnTr1: Float!
-    noteAnnTr2: Float!
-    noteAnnTr3: Float!
-    noteAnnTr4: Float!
-    created_at: DateTime!
-    updated_at: DateTime!
-}
-
-input UpsertNoteInput {
-    matricule: String! @rules(apply: ["required", "string", "max:5"])
-    annee: Int! @rules(apply: ["required", "integer"])
-    "Le trimestre concerné (1, 2, 3 ou 4)"
-    trimestre: Int! @rules(apply: ["required", "integer", "min:1", "max:4"])
-    "La note pour le trimestre spécifié"
-    note_trimestre: Float! @rules(apply: ["required", "numeric"])
-}
-
-extend type Mutation {
-    "Insère une nouvelle note ou met à jour une note existante pour un matricule/année/trimestre donné"
-    upsertNote(input: UpsertNoteInput!): Note! @field(resolver: "App\\GraphQL\\Mutations\\UpsertNote@resolve")
+# Définition du type Mission
+type Mission {
+  id: Int!
+  datedebut: DateTime!
+  datefin: DateTime!
+  fromlocation: String!
+  tolocation: String!
+  sujet: String!
+  nom: String
+  matricule: String
+  fonction: String
+  department: String
+  statusrh: String
+  statusdmb: String
+  chauffeur: String
+  voiture: String
+  residence: String
+  accompagnant: String
 }

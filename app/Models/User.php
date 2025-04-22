@@ -23,17 +23,31 @@ class User extends Authenticatable
         'matricule', // Add matricule field
         'role',
         'department',
+        'isValidator',     // ✅ Added
+        'departmentId',    // ✅ Added
+        'isSuperAdmin',
 
     ];
 
     protected $hidden = [
         'password', // Hide password for security
     ];
+    protected $casts = [
+        'isValidator' => 'boolean',
+        'isSuperAdmin' => 'boolean',
+        'departmentId' => 'string',
+    ];
+    
 
     // Manually map the PASSWORD field
     public function getAuthPassword()
     {
         return $this->attributes['password']; // Explicitly use the attribute array
     }
+    public function modules()
+{
+    return $this->belongsToMany(Module::class, 'role', 'users_id', 'module_id');
+}
+
     
 }
