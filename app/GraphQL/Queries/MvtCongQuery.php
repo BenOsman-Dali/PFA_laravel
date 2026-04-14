@@ -22,7 +22,7 @@ class MvtCongQuery
 
             )
             ->where('m.IDT_MATAG', $args['matricule'])
-            ->orderBy('m.MVC_DATDEB', 'asc') // Corrected line
+            ->orderBy('m.MVC_DATDEB', 'asc') 
             ->get();
     
         return $mvtCongs;

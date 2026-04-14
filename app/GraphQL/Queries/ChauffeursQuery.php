@@ -18,9 +18,9 @@ class ChauffeursQuery {
                 Log::info('[CHAUFFEUR_RAW]', $agent->getAttributes());
             
                 return [
-                    'IDT_MATAG' => $agent->idt_matag,
-                    'IDT_NOMAG' => $agent->idt_nomag,
-                    'IDT_PRNAG' => $agent->idt_prnag,
+                    'IDT_MATAG' => $agent->IDT_MATAG,
+                    'IDT_NOMAG' => $agent->IDT_NOMAG,
+                    'IDT_PRENOMAG' => $agent->IDT_PRENOMAG,
                 ];
             })
             

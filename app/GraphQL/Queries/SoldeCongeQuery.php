@@ -25,16 +25,16 @@ class SoldeCongeQuery
             ->where('IDT_MATAG', $args['idt_matag'])
             ->orderBy('ANN_AN', 'desc')
             ->get();
-
+       
         // Keep only the last 3 records (latest 3 years)
         $recentYears = array_slice($droitCongeRecords->toArray(), 0, 3);
-
+       
         // Calculate solde: sum of (dcg_droit - dcg_pris), treating NULL as 0
         $solde = 0;
 
         foreach ($recentYears as $record) {
-            $droit = $record->dcg_droit ?? 0;
-            $pris = $record->dcg_pris ?? 0;
+            $droit = $record->DCG_DROIT ?? 0;
+            $pris = $record->DCG_PRIS ?? 0;
             $solde += ($droit - $pris);
         }
 
@@ -42,5 +42,7 @@ class SoldeCongeQuery
         return [
             'solde' => $solde
         ];
+
+   
     }
 }

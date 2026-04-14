@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Log;
 class IdTagent extends Model
 {
     protected $connection = 'oracle'; // Connection to Oracle DB
-    protected $table = 'GRH_OCT.IDTAGENT';
+    protected $table = 'idtagent';
     protected $primaryKey = 'IDT_MATAG'; // Primary key
     public $incrementing = false;     // No auto-increment
     public $timestamps = false;       // No timestamps (created_at, updated_at)

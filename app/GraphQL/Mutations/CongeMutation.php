@@ -15,6 +15,7 @@ class CongeMutation {
     public function create($root, array $args)
     {
         // 1. Créer le congé sans certificat pour récupérer l’ID
+        $filePath ="";
         $conge = Conge::create([
             'nom' => $args['nom'],
             'prenom' => $args['prenom'],
@@ -30,7 +31,7 @@ class CongeMutation {
             'typecongear' => $args['typecongear'],
 
 
-            'certificat' => $filePath ? 'certificats/'.$fileName : null,  // Save file path or null
+            'certificat' => $filePath ? './certificats/'.$fileName : null,  // Save file path or null
         ]);
     
         // 2. Gérer le certificat s’il existe

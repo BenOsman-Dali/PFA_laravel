@@ -10,6 +10,7 @@ class SignupMutation
 {
     public function __invoke($root, array $args)
     {
+        //throw new \Exception('Matricule does not exist in the agent records.');
         // Validate email uniqueness
         if (User::where('email', $args['email'])->exists()) {
             throw new \Exception('Email already exists.');
@@ -31,10 +32,9 @@ class SignupMutation
 
         // Fetch the department name from UFA table
         $ufaLabel = \DB::connection('oracle')
-            ->table('GRH_OCT.UFA')
+            ->table('UFA')
             ->where('CODE_UFA', $ufaCode)
             ->value('LIB_UFA');
-
         if (!$ufaLabel) {
             throw new \Exception('UFA department label not found.');
         }
